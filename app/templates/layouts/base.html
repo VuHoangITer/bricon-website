@@ -177,29 +177,36 @@
       gtag('js', new Date());
       gtag('config', '{{ get_setting('google_analytics') }}');
 
-      // Track outbound links
+      // Đo lượt bấm liên hệ, mỗi loại một sự kiện riêng: call, zalo_click, messenger_click.
+      // Link ra ngoài khác (kể cả nút chia sẻ) vẫn là sự kiện click như trước.
       document.addEventListener('click', function(e) {
         const link = e.target.closest('a');
-        if (link && link.hostname !== window.location.hostname) {
-          gtag('event', 'click', {
-            'event_category': 'outbound',
-            'event_label': link.href,
-            'transport_type': 'beacon'
-          });
-        }
-      });
+        if (!link) return;
 
-      // Track phone calls
-      document.addEventListener('DOMContentLoaded', function() {
-        document.querySelectorAll('a[href^="tel:"]').forEach(link => {
-          link.addEventListener('click', function() {
-            gtag('event', 'call', {
-              'event_category': 'engagement',
-              'event_label': this.href
-            });
-          });
+        let name, category = 'contact';
+        if (link.protocol === 'tel:') {
+          name = 'call';
+        } else if (!/^https?:$/.test(link.protocol) || link.hostname === window.location.hostname) {
+          return;
+        } else if (link.hostname === 'zalo.me' && !link.pathname.startsWith('/share')) {
+          name = 'zalo_click';
+        } else if (link.hostname === 'm.me' || link.hostname.endsWith('messenger.com')) {
+          name = 'messenger_click';
+        } else {
+          name = 'click';
+          category = 'outbound';
+        }
+        gtag('event', name, {
+          'event_category': category,
+          'event_label': link.href,
+          'transport_type': 'beacon'
         });
       });
+
+      {% if lead_sent %}
+      // Khách vừa gửi form liên hệ / báo giá thành công
+      gtag('event', 'generate_lead', { 'event_category': 'contact', 'event_label': 'contact_form' });
+      {% endif %}
     </script>
     {% endif %}
 

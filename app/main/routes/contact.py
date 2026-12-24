@@ -1,4 +1,4 @@
-from flask import render_template, request, flash, redirect, url_for, jsonify
+from flask import render_template, request, flash, redirect, url_for, jsonify, session
 from app.main import main_bp
 from app import db
 from app.models.contact import Contact
@@ -25,9 +25,10 @@ def contact():
         db.session.commit()
 
         flash('Cảm ơn bạn đã liên hệ! Chúng tôi sẽ phản hồi sớm nhất.', 'success')
+        session['lead_sent'] = True  # để trang sau báo cho GA4 đúng một lần
         return redirect(url_for('main.contact'))
 
-    return render_template('public/contact.html', form=form)
+    return render_template('public/contact.html', form=form, lead_sent=session.pop('lead_sent', False))
 
 
 # ==================== NEWSLETTER SUBSCRIPTION ====================
