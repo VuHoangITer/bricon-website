@@ -1,4 +1,4 @@
-{# Câu giới thiệu danh mục dưới tiêu đề trang, nút "Tìm hiểu thêm" mở cả bài trong popup.
+{# Câu giới thiệu danh mục dưới tiêu đề trang, nút "Hướng dẫn chọn & cách dùng" mở cả bài trong popup.
    Soạn trong Admin > Danh mục > Bài giới thiệu; câu giới thiệu là đoạn đầu tiên của bài.
    Cả bài nằm sẵn trong HTML (chỉ ẩn đi) nên Google vẫn đọc đủ: không đổi sang tải khi bấm.
    Chỉ hiện ở trang 1 và khi không tìm kiếm, để Google không thấy cùng một bài ở nhiều địa chỉ. #}
@@ -6,9 +6,14 @@
 {% set intro = current_category.description|first_paragraph %}
 {% set has_more = current_category.description|meta_text(100000)|length > intro|length %}
 <style>
-.category-intro { max-width: 860px; margin: -.6rem 0 1.5rem; color: #4b5563; font-size: 1.02rem; line-height: 1.7; }
-.category-intro-more { display: inline; padding: 0; border: 0; background: none; color: #b45309; font-weight: 600; white-space: nowrap; }
-.category-intro-more:hover { text-decoration: underline; }
+.category-intro { max-width: 860px; margin: -.6rem 0 1rem; color: #4b5563; font-size: 1.02rem; line-height: 1.7; }
+.category-intro-more { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 1.6rem; padding: 11px 22px; border: 0; border-radius: 999px;
+                       background: #ffc107; color: #212529; font-weight: 700; box-shadow: 0 4px 14px rgba(255,193,7,.4);
+                       transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+.category-intro-more:hover { background: #ffb300; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255,193,7,.5); }
+.category-intro-more:focus-visible { outline: 3px solid #212529; outline-offset: 2px; }
+.category-intro-more .bi-arrow-right { transition: transform .2s ease; }
+.category-intro-more:hover .bi-arrow-right { transform: translateX(4px); }
 /* Nằm trên cả nút chat và thanh liên hệ nổi của website */
 #categoryModal { z-index: 10060; }
 #categoryModal ~ .modal-backdrop { z-index: 10050; }
@@ -43,10 +48,11 @@
     .category-article h3 { font-size: 1.08rem; }
 }
 </style>
-<p class="category-intro">{{ intro }}
-    {% if has_more %}<button type="button" class="category-intro-more" data-bs-toggle="modal" data-bs-target="#categoryModal">Tìm hiểu thêm <i class="bi bi-arrow-right"></i></button>{% endif %}
-</p>
+<p class="category-intro">{{ intro }}</p>
 {% if has_more %}
+<button type="button" class="category-intro-more" data-bs-toggle="modal" data-bs-target="#categoryModal">
+    <i class="bi bi-book"></i>Hướng dẫn chọn &amp; cách dùng<i class="bi bi-arrow-right"></i>
+</button>
 <div class="modal fade" id="categoryModal" tabindex="-1" aria-labelledby="categoryModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-md-down">
         <div class="modal-content">
