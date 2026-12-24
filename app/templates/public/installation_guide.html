@@ -618,13 +618,5 @@
 }
 </style>
 
-<!-- Schema Markup -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  "name": "Hướng dẫn thi công sản phẩm {{ get_setting('website_name', 'BRICON') }}",
-  "description": "Hướng dẫn chi tiết cách thi công các sản phẩm keo dán gạch, keo chà ron, chống thấm BRICON"
-}
-</script>
+<script type="application/ld+json">{{ breadcrumb_ld(('Hướng dẫn thi công', site_url('main.installation_guide')))|jsonld }}</script>
 {% endblock %}

@@ -15,7 +15,7 @@
 {% set media_info = product.get_media_seo_info() if product.image else None %}
 
 <div class="col-lg-4 col-md-6 col-6">
-  <article class="pcard" itemscope itemtype="https://schema.org/Product">
+  <article class="pcard">
     <a href="{{ detail_url }}" class="pcard-media" aria-label="{{ product.name }}">
       {% if product.old_price and product.price and product.price > 0 and product.old_price > product.price %}
         <span class="pcard-sale">-{{ ((product.old_price - product.price) / product.old_price * 100)|int }}%</span>
@@ -24,12 +24,12 @@
         src="{{ product.image|cld(600) if product.image else 'https://via.placeholder.com/600x600/FFC107/FFFFFF?text=Bricon' }}"
         alt="{{ media_info.alt_text if media_info and media_info.alt_text else product.name }}"
         title="{{ media_info.title if media_info and media_info.title else product.name }}"
-        loading="lazy" decoding="async" itemprop="image"
+        loading="lazy" decoding="async"
       />
     </a>
 
     <div class="pcard-body">
-      <h3 class="pcard-name" itemprop="name">
+      <h3 class="pcard-name">
         <a href="{{ detail_url }}">{{ product.name }}</a>
       </h3>
 

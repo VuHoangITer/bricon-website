@@ -159,34 +159,14 @@
             </div>
 
             <!-- Schema ItemList -->
-            <script type="application/ld+json">
-            {
-              "@context": "https://schema.org",
-              "@type": "ItemList",
-              "name": "Sản phẩm {{ get_setting('website_name', 'BRICON VIỆT NAM') }}",
-              "itemListElement": [
-                {% for product in products %}
-                {
-                  "@type": "ListItem",
-                  "position": {{ loop.index }},
-                  "item": {
-                    "@type": "Product",
-                    "name": "{{ product.name }}",
-                    "image": "{{ product.image }}",
-                    "description": "{{ product.description or 'Keo dán gạch, chà ron và chống thấm BRICON – Keo của người Việt' }}",
-                    "url": "{{ url_for('main.product_detail', slug=product.slug, _external=True) }}",
-                    "offers": {
-                      "@type": "Offer",
-                      "priceCurrency": "VND",
-                      "price": {{ product.price }},
-                      "availability": "https://schema.org/InStock"
-                    }
-                  }
-                }{% if not loop.last %},{% endif %}
-                {% endfor %}
-              ]
-            }
-            </script>
+            {% set ld_items = [] %}
+{% for x in products %}{% set _ = ld_items.append((x.name, site_url('main.product_detail', slug=x.slug))) %}{% endfor %}
+<script type="application/ld+json">{{ item_list_ld(current_category.name if current_category else 'Sản phẩm ' ~ get_setting('website_name', 'BRICON VIỆT NAM'), ld_items)|jsonld }}</script>
+            {% if current_category %}
+            <script type="application/ld+json">{{ breadcrumb_ld(('Sản phẩm', site_url('main.products')), (current_category.name, site_url('main.products', category_slug=current_category.slug)))|jsonld }}</script>
+            {% else %}
+            <script type="application/ld+json">{{ breadcrumb_ld(('Sản phẩm', site_url('main.products')))|jsonld }}</script>
+            {% endif %}
 
         </div>
     </section>

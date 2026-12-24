@@ -188,7 +188,7 @@
               />
             </div>
           </div>
-          <meta itemprop="mainEntityOfPage" content="{{ request.url }}" />
+          <meta itemprop="mainEntityOfPage" content="{{ canonical_url() }}" />
         </article>
 
         <!-- Related Blogs -->
@@ -292,61 +292,21 @@
 </section>
 
 <!-- ==================== SCHEMA.ORG - ARTICLE ==================== -->
-<script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    "headline": "{{ blog.title|e }}",
-    "image": "{{ blog.image|e }}",
-    "datePublished": "{{ blog.created_at|vn_datetime('%Y-%m-%dT%H:%M:%S') }}",
-    "dateModified": "{{ blog.updated_at|vn_datetime('%Y-%m-%dT%H:%M:%S') if blog.updated_at else blog.created_at|vn_datetime('%Y-%m-%dT%H:%M:%S') }}",
-    "author": {
-      "@type": "Person",
-      "name": "{{ blog.author if blog.author else get_setting('website_name', '')|e }}"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "{{ get_setting('website_name', '')|e }}",
-      "logo": {
-        "@type": "ImageObject",
-        "url": "{{ get_setting('logo_url', url_for('static', filename='img/logo.png', _external=True))|e }}"
-      }
-    },
-    "mainEntityOfPage": {
-      "@type": "WebPage",
-      "@id": "{{ request.url }}"
-    },
-    "description": "{{ (blog.excerpt if blog.excerpt else blog.content[:200]|striptags)|e }}"
-  }
-</script>
+<script type="application/ld+json">{{ {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    'headline': blog.title,
+    'image': absolute_url(blog.image),
+    'datePublished': blog.created_at|vn_datetime('%Y-%m-%dT%H:%M:%S+07:00'),
+    'dateModified': (blog.updated_at or blog.created_at)|vn_datetime('%Y-%m-%dT%H:%M:%S+07:00'),
+    'author': {'@type': 'Person', 'name': blog.author} if blog.author else {'@type': 'Organization', 'name': get_setting('website_name'), 'url': site_url('main.index')},
+    'publisher': {'@type': 'Organization', 'name': get_setting('website_name', 'BRICON VIỆT NAM'), 'logo': {'@type': 'ImageObject', 'url': absolute_url(get_setting('logo_url', '/static/img/logo.png'))}},
+    'mainEntityOfPage': {'@type': 'WebPage', '@id': canonical_url()},
+    'description': (blog.excerpt or blog.content)|meta_text(300)
+  }|jsonld }}</script>
 
 <!-- ==================== SCHEMA.ORG - BREADCRUMB ==================== -->
-<script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Trang chủ",
-        "item": "{{ url_for('main.index', _external=True) }}"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Tin tức",
-        "item": "{{ url_for('main.blog', _external=True) }}"
-      },
-      {
-        "@type": "ListItem",
-        "position": 3,
-        "name": "{{ blog.title|e }}",
-        "item": "{{ request.url }}"
-      }
-    ]
-  }
-</script>
+<script type="application/ld+json">{{ breadcrumb_ld(('Tin tức', site_url('main.blog')), (blog.title, canonical_url()))|jsonld }}</script>
 
 <!-- Custom Styles -->
 <style>

@@ -125,7 +125,7 @@
                   content="{{ get_setting('main_url', request.url_root) }}"
                 />
               </div>
-              <meta itemprop="url" content="{{ request.url }}" />
+              <meta itemprop="url" content="{{ canonical_url() }}" />
             </div>
           </div>
         </article>
@@ -262,59 +262,21 @@
 </section>
 
 <!-- ==================== SCHEMA.ORG - CREATIVE WORK ==================== -->
-<script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "CreativeWork",
-    "name": "{{ project.title|e }}",
-    "image": "{{ project.image if project.image else url_for('static', filename='img/placeholder.jpg', _external=True) }}",
-    "description": "{{ project.description|e }}",
-    "url": "{{ request.url }}",
-    "locationCreated": "{{ project.location|e }}",
-    {% if project.year %}
-    "dateCreated": "{{ project.year }}",
-    {% endif %}
-    {% if project.client %}
-    "sponsor": {
-      "@type": "Organization",
-      "name": "{{ project.client|e }}"
-    },
-    {% endif %}
-    "creator": {
-      "@type": "Organization",
-      "name": "{{ get_setting('website_name')|e }}",
-      "url": "{{ get_setting('main_url', request.url_root)|e }}"
-    }
-  }
-</script>
+<script type="application/ld+json">{{ {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    'name': project.title,
+    'image': absolute_url(project.image),
+    'description': project.description|meta_text(500),
+    'url': canonical_url(),
+    'locationCreated': {'@type': 'Place', 'name': project.location} if project.location else None,
+    'dateCreated': project.year|string if project.year else None,
+    'sponsor': {'@type': 'Organization', 'name': project.client} if project.client else None,
+    'creator': {'@type': 'Organization', 'name': get_setting('website_name'), 'url': site_url('main.index')}
+  }|jsonld }}</script>
 
 <!-- ==================== SCHEMA.ORG - BREADCRUMB ==================== -->
-<script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Trang chủ",
-        "item": "{{ url_for('main.index', _external=True) }}"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Dự án tiêu biểu",
-        "item": "{{ url_for('main.projects', _external=True) }}"
-      },
-      {
-        "@type": "ListItem",
-        "position": 3,
-        "name": "{{ project.title|e }}",
-        "item": "{{ request.url }}"
-      }
-    ]
-  }
-</script>
+<script type="application/ld+json">{{ breadcrumb_ld(('Dự án tiêu biểu', site_url('main.projects')), (project.title, canonical_url()))|jsonld }}</script>
 
 <!-- Custom Styles -->
 <style>

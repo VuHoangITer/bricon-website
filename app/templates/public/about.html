@@ -27,62 +27,16 @@
 </div>
 
 <!-- ==================== SCHEMA.ORG - ABOUT PAGE ==================== -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "AboutPage",
-  "name": "Giới thiệu {{ get_setting('website_name', 'Bricon Việt Nam')|e }}",
-  "url": "{{ url_for('main.about', _external=True) }}",
-  "mainEntity": {
-    "@type": "Organization",
-    "name": "{{ get_setting('website_name', 'Bricon Việt Nam')|e }}",
-    "url": "{{ get_setting('main_url', request.url_root)|e }}",
-    "logo": "{{ get_setting('logo_url', url_for('static', filename='img/logo.png', _external=True))|e }}",
-    "description": "{{ get_setting('company_info', 'Bricon Việt Nam – Keo của người Việt')|e }}",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "171, Đường An Phú Đông 03, Phường An Phú Đông, Quận 12",
-      "addressLocality": "Hồ Chí Minh",
-      "addressCountry": "VN"
-    },
-    "contactPoint": {
-      "@type": "ContactPoint",
-      "telephone": "+84901180094",
-      "contactType": "customer service",
-      "email": "{{ get_setting('contact_email', 'vuvanhoang.1607@gmail.com')|e }}",
-      "availableLanguage": "Vietnamese"
-    },
-    "sameAs": [
-      "{{ get_setting('facebook_url', '')|e }}",
-      "{{ get_setting('zalo_url', '')|e }}",
-      "{{ get_setting('youtube_url', '')|e }}",
-      "{{ get_setting('tiktok_url', '')|e }}"
-    ]
-  }
-}
-</script>
+<script type="application/ld+json">{{ {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  'name': 'Giới thiệu ' ~ get_setting('website_name', 'BRICON VIỆT NAM'),
+  'url': site_url('main.about'),
+  'description': get_setting('about_meta_description')
+}|jsonld }}</script>
 
 <!-- ==================== SCHEMA.ORG - BREADCRUMB ==================== -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Trang chủ",
-      "item": "{{ url_for('main.index', _external=True) }}"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Giới thiệu",
-      "item": "{{ url_for('main.about', _external=True) }}"
-    }
-  ]
-}
-</script>
+<script type="application/ld+json">{{ breadcrumb_ld(('Giới thiệu', site_url('main.about')))|jsonld }}</script>
 <!-- ==================== ABOUT CONTENT ==================== -->
 <section class="py-5 bg-white">
   <div class="container">

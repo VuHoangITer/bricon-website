@@ -165,70 +165,13 @@
 </section>
 
 <!-- ==================== SCHEMA.ORG - BREADCRUMB ==================== -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Trang chủ",
-      "item": "{{ url_for('main.index', _external=True) }}"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Tuyển dụng",
-      "item": "{{ url_for('main.careers', _external=True) }}"
-    }
-  ]
-}
-</script>
+<script type="application/ld+json">{{ breadcrumb_ld(('Tuyển dụng', site_url('main.careers')))|jsonld }}</script>
 
 <!-- ==================== SCHEMA.ORG - JOB POSTINGS ==================== -->
 {% if jobs %}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "ItemList",
-  "itemListElement": [
-    {% for job in jobs %}
-    {
-      "@type": "JobPosting",
-      "position": {{ loop.index }},
-      "title": "{{ job.title|e }}",
-      "description": "{{ (job.description[:200] if job.description else 'Cơ hội việc làm tại ' ~ get_setting('website_name', ''))|e }}",
-      "datePosted": "{{ job.created_at|vn_datetime('%Y-%m-%d') if job.created_at else '' }}",
-      "validThrough": "{{ job.deadline|vn_datetime('%Y-%m-%d') if job.deadline else '' }}",
-      "employmentType": "{{ job.job_type|e }}",
-      "hiringOrganization": {
-        "@type": "Organization",
-        "name": "{{ get_setting('website_name', '')|e }}",
-        "sameAs": "{{ get_setting('main_url', request.url_root)|e }}",
-        "logo": "{{ get_setting('logo_url', url_for('static', filename='img/logo.png', _external=True))|e }}"
-      },
-      "jobLocation": {
-        "@type": "Place",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "{{ job.location|e }}",
-          "addressCountry": "VN"
-        }
-      },
-      "baseSalary": {
-        "@type": "MonetaryAmount",
-        "currency": "VND",
-        "value": {
-          "@type": "QuantitativeValue",
-          "value": "{{ job.salary|e }}"
-        }
-      }
-    }{% if not loop.last %},{% endif %}
-    {% endfor %}
-  ]
-}
-</script>
+{% set ld_items = [] %}
+{% for x in jobs %}{% set _ = ld_items.append((x.title, site_url('main.job_detail', slug=x.slug))) %}{% endfor %}
+<script type="application/ld+json">{{ item_list_ld('Tin tuyển dụng ' ~ get_setting('website_name', ''), ld_items)|jsonld }}</script>
 {% endif %}
 {% endblock %}
 

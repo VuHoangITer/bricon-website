@@ -13,8 +13,10 @@
 <meta property="og:description" content="{{ product.description[:200] if product.description else 'Keo dán gạch, keo chà ron, chống thấm BRICON - Keo của người Việt' }}" />
 <meta property="og:image" content="{{ product.image if product.image else get_setting('default_share_image', '/static/img/default-share.jpg') }}" />
 <meta property="og:type" content="product" />
-<meta property="product:price:amount" content="{{ product.price }}" />
+{% if product.price and product.price > 0 %}
+<meta property="product:price:amount" content="{{ product.price|round|int }}" />
 <meta property="product:price:currency" content="VND" />
+{% endif %}
 
 <style>
 /* H1 giữ đúng kiểu chữ của h2.h3 trước đây */
@@ -196,13 +198,11 @@
 
         <div class="product-price-detail bg-light p-3 rounded mb-4">
           {% if product.price == 0 %}
-          <h2 class="text-danger fw-bold mb-0 text-center" itemprop="price">Liên hệ</h2>
-          <meta itemprop="priceCurrency" content="VND" />
+          <h2 class="text-danger fw-bold mb-0 text-center">Liên hệ</h2>
           {% else %}
           <h2 class="text-warning fw-bold mb-0">
-            <span itemprop="price" content="{{ product.price }}">{{ product.price|format_price }}</span>
+            <span>{{ product.price|format_price }}</span>
             <small class="fs-5">đ</small>
-            <meta itemprop="priceCurrency" content="VND" />
           </h2>
           {% if product.old_price %}
           <p class="text-muted mb-0 mt-2">
@@ -387,66 +387,30 @@
 </section>
 </div>
 
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Product",
-  "name": "{{ product.name|e }}",
-  "image": "{{ product.image|e }}",
-  "description": "{{ (product.description or 'Sản phẩm chất lượng cao')|striptags|e }}",
-  "sku": "{{ product.id }}",
-  "brand": {
-    "@type": "Brand",
-    "name": "{{ get_setting('website_name', 'BRICON VIỆT NAM')|e }}"
-  },
-  "offers": {
-    "@type": "Offer",
-    "url": "{{ url_for('main.product_detail', slug=product.slug, _external=True) }}",
-    "priceCurrency": "VND",
-    "price": "{{ product.price }}",
-    "priceValidUntil": "{{ (now + timedelta(days=30)).strftime('%Y-%m-%d') }}",
-    "availability": "https://schema.org/InStock",
-    "itemCondition": "https://schema.org/NewCondition",
-    "seller": {
-      "@type": "Organization",
-      "name": "{{ get_setting('website_name', 'BRICON VIỆT NAM')|e }}"
-    }
+{# Google chỉ nhận Product khi có giá hoặc đánh giá thật: sản phẩm "Liên hệ" thì không khai #}
+{% if product.price and product.price > 0 %}
+<script type="application/ld+json">{{ {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  'name': product.name,
+  'image': absolute_url(product.image),
+  'description': product.description|meta_text(1000),
+  'sku': product.id|string,
+  'brand': {'@type': 'Brand', 'name': 'BRICON'},
+  'offers': {
+    '@type': 'Offer',
+    'url': canonical_url(),
+    'priceCurrency': 'VND',
+    'price': product.price|round|int,
+    'priceValidUntil': (now + timedelta(days=30)).strftime('%Y-%m-%d'),
+    'availability': 'https://schema.org/InStock',
+    'itemCondition': 'https://schema.org/NewCondition',
+    'seller': {'@type': 'Organization', 'name': get_setting('website_name', 'BRICON VIỆT NAM')}
   }
-}
-</script>
+}|jsonld }}</script>
+{% endif %}
 
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Trang chủ",
-      "item": "{{ url_for('main.index', _external=True) }}"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Sản phẩm",
-      "item": "{{ url_for('main.products', _external=True) }}"
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "name": "{{ product.category.name|e }}",
-      "item": "{{ url_for('main.products', category_slug=product.category.slug, _external=True) }}"
-    },
-    {
-      "@type": "ListItem",
-      "position": 4,
-      "name": "{{ product.name|e }}",
-      "item": "{{ request.url }}"
-    }
-  ]
-}
-</script>
+<script type="application/ld+json">{{ (breadcrumb_ld(('Sản phẩm', site_url('main.products')), (product.category.name, site_url('main.products', category_slug=product.category.slug)), (product.name, canonical_url())) if product.category else breadcrumb_ld(('Sản phẩm', site_url('main.products')), (product.name, canonical_url())))|jsonld }}</script>
 {% endblock %}
 
 {% block extra_js %}

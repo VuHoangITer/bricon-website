@@ -127,65 +127,13 @@
 
 <!-- ==================== SCHEMA.ORG - ITEM LIST ==================== -->
 {% if blogs %}
-<script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    "name": "Tin tức {{ get_setting('website_name', 'BRICON VIỆT NAM')|e }}",
-    "url": "{{ url_for('main.blog', _external=True) }}",
-    "itemListElement": [
-      {% for blog in blogs %}
-      {
-        "@type": "ListItem",
-        "position": {{ loop.index }},
-        "item": {
-          "@type": "BlogPosting",
-          "headline": "{{ blog.title|e }}",
-          "image": "{{ blog.image|e }}",
-          "datePublished": "{{ blog.created_at|vn_datetime('%Y-%m-%d') }}",
-          "dateModified": "{{ blog.updated_at|vn_datetime('%Y-%m-%d') if blog.updated_at else blog.created_at|vn_datetime('%Y-%m-%d') }}",
-          "author": {
-            "@type": "Person",
-            "name": "{{ blog.author if blog.author else get_setting('website_name', 'BRICON VIỆT NAM')|e }}"
-          },
-          "publisher": {
-            "@type": "Organization",
-            "name": "{{ get_setting('website_name', 'BRICON VIỆT NAM')|e }}",
-            "logo": {
-              "@type": "ImageObject",
-              "url": "{{ get_setting('logo_url', url_for('static', filename='img/logo.png', _external=True))|e }}"
-            }
-          },
-          "url": "{{ url_for('main.blog_detail', slug=blog.slug, _external=True) }}"
-        }
-      }{% if not loop.last %},{% endif %}
-      {% endfor %}
-    ]
-  }
-</script>
+{% set ld_items = [] %}
+{% for x in blogs %}{% set _ = ld_items.append((x.title, site_url('main.blog_detail', slug=x.slug))) %}{% endfor %}
+<script type="application/ld+json">{{ item_list_ld('Tin tức ' ~ get_setting('website_name', 'BRICON VIỆT NAM'), ld_items)|jsonld }}</script>
 {% endif %}
 
 <!-- ==================== SCHEMA.ORG - BREADCRUMB ==================== -->
-<script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Trang chủ",
-        "item": "{{ url_for('main.index', _external=True) }}"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Tin tức",
-        "item": "{{ url_for('main.blog', _external=True) }}"
-      }
-    ]
-  }
-</script>
+<script type="application/ld+json">{{ breadcrumb_ld(('Tin tức', site_url('main.blog')))|jsonld }}</script>
 
 <!-- Custom Styles -->
 <style>

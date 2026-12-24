@@ -222,87 +222,47 @@
 
 
 <!-- ==================== SCHEMA.ORG - CONTACT PAGE ==================== -->
-<script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "ContactPage",
-        "name": "Liên hệ {{ get_setting('website_name', 'BRICON VIỆT NAM')|e }}",
-        "url": "{{ url_for('main.contact', _external=True) }}",
-        "description": "{{ get_setting('contact_meta_description', 'Liên hệ với BRICON VIỆT NAM để được tư vấn')|e }}"
-    }
-</script>
+<script type="application/ld+json">{{ {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    'name': 'Liên hệ ' ~ get_setting('website_name', 'BRICON VIỆT NAM'),
+    'url': site_url('main.contact'),
+    'description': get_setting('contact_meta_description')
+}|jsonld }}</script>
 
 <!-- ==================== SCHEMA.ORG - LOCAL BUSINESS ==================== -->
-<script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "LocalBusiness",
-        "name": "{{ get_setting('website_name', 'CÔNG TY TNHH BRICON VIỆT NAM')|e }}",
-        "image": "{{ get_setting('logo_url', url_for('static', filename='img/logo.png', _external=True))|e }}",
-        "url": "{{ get_setting('main_url', request.url_root)|e }}",
-        "telephone": "+84901180094",
-        "email": "{{ get_setting('contact_email', 'info@bricon.vn')|e }}",
-        "address": {
-            "@type": "PostalAddress",
-            "streetAddress": "{{ get_setting('address', '171, Đường An Phú Đông 03, Phường An Phú Đông, Quận 12')|e }}",
-            "addressLocality": "Hồ Chí Minh",
-            "postalCode": "700000",
-            "addressCountry": "VN"
+<script type="application/ld+json">{{ {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    'name': get_setting('website_name', 'CÔNG TY TNHH BRICON VIỆT NAM'),
+    'image': absolute_url(get_setting('logo_url', '/static/img/logo.png')),
+    'url': site_url('main.index'),
+    'telephone': '+84901180094',
+    'email': get_setting('contact_email', 'info@bricon.vn'),
+    'address': {
+        '@type': 'PostalAddress',
+        'streetAddress': get_setting('address', '171, Đường An Phú Đông 03, Phường An Phú Đông, Quận 12'),
+        'addressLocality': 'Hồ Chí Minh',
+        'postalCode': '700000',
+        'addressCountry': 'VN'
+    },
+    'openingHoursSpecification': [
+        {
+            '@type': 'OpeningHoursSpecification',
+            'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+            'opens': '08:00',
+            'closes': '20:00'
         },
-        "geo": {
-            "@type": "GeoCoordinates",
-            "latitude": "10.762622",
-            "longitude": "106.660172"
-        },
-        "openingHoursSpecification": [
-            {
-                "@type": "OpeningHoursSpecification",
-                "dayOfWeek": [
-                    "Monday",
-                    "Tuesday",
-                    "Wednesday",
-                    "Thursday",
-                    "Friday",
-                    "Saturday"
-                ],
-                "opens": "08:00",
-                "closes": "20:00"
-            },
-            {
-                "@type": "OpeningHoursSpecification",
-                "dayOfWeek": "Sunday",
-                "opens": "09:00",
-                "closes": "18:00"
-            }
-        ],
-        "sameAs": [
-            "{{ get_setting('facebook_url', '')|e }}",
-            "{{ get_setting('zalo_url', '')|e }}",
-            "{{ get_setting('youtube_url', '')|e }}",
-            "{{ get_setting('tiktok_url', '')|e }}"
-        ]
-    }
-</script>
+        {
+            '@type': 'OpeningHoursSpecification',
+            'dayOfWeek': 'Sunday',
+            'opens': '09:00',
+            'closes': '18:00'
+        }
+    ],
+    'sameAs': [get_setting('facebook_url'), get_setting('zalo_url'), get_setting('tiktok_url'), get_setting('youtube_url')]
+}|jsonld }}</script>
 
 <!-- ==================== SCHEMA.ORG - BREADCRUMB ==================== -->
-<script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-            {
-                "@type": "ListItem",
-                "position": 1,
-                "name": "Trang chủ",
-                "item": "{{ url_for('main.index', _external=True) }}"
-            },
-            {
-                "@type": "ListItem",
-                "position": 2,
-                "name": "Liên hệ",
-                "item": "{{ url_for('main.contact', _external=True) }}"
-            }
-        ]
-    }
-</script>
+<script type="application/ld+json">{{ breadcrumb_ld(('Liên hệ', site_url('main.contact')))|jsonld }}</script>
 {% endblock %}

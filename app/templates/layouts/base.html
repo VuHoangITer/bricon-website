@@ -143,35 +143,29 @@
     />
 
     <!-- ==================== SCHEMA.ORG  ==================== -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "{{ get_setting('website_name', 'CÔNG TY TNHH BRICON VIỆT NAM') }}",
-        "url": "{{ get_setting('main_url', request.url_root)|e }}",
-        "logo": "{{ get_setting('logo_url', url_for('static', filename='img/logo.png', _external=True))|e }}",
-        "description": "Keo chà ron, keo dán gạch, vật liệu chống thấm và giải pháp xây dựng chất lượng cao tại Việt Nam.",
-        "contactPoint": {
-          "@type": "ContactPoint",
-          "telephone": "+84901180094",
-          "contactType": "customer service",
-          "email": "{{ get_setting('contact_email', 'info@bricon.vn') }}",
-          "availableLanguage": ["Vietnamese"]
-        },
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "171, Đường An Phú Đông 03, Phường An Phú Đông, Quận 12",
-          "addressLocality": "Hồ Chí Minh",
-          "addressCountry": "VN"
-        },
-        "sameAs": [
-          "{{ get_setting('facebook_url', '') }}",
-          "{{ get_setting('zalo_url', '') }}",
-          "{{ get_setting('tiktok_url', '') }}",
-          "{{ get_setting('youtube_url', '') }}"
-        ]
-      }
-    </script>
+    <script type="application/ld+json">{{ {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      'name': get_setting('website_name', 'CÔNG TY TNHH BRICON VIỆT NAM'),
+      'alternateName': 'BRICON',
+      'url': site_url('main.index'),
+      'logo': absolute_url(get_setting('logo_url', '/static/img/logo.png')),
+      'description': 'BRICON là thương hiệu Việt chuyên sản xuất keo dán gạch, keo chà ron và sơn chống thấm theo tiêu chuẩn quốc gia.',
+      'contactPoint': {
+        '@type': 'ContactPoint',
+        'telephone': '+84901180094',
+        'contactType': 'customer service',
+        'email': get_setting('contact_email', 'info@bricon.vn'),
+        'availableLanguage': ['Vietnamese']
+      },
+      'address': {
+        '@type': 'PostalAddress',
+        'streetAddress': '171, Đường An Phú Đông 03, Phường An Phú Đông, Quận 12',
+        'addressLocality': 'Hồ Chí Minh',
+        'addressCountry': 'VN'
+      },
+      'sameAs': [get_setting('facebook_url'), get_setting('zalo_url'), get_setting('tiktok_url'), get_setting('youtube_url')]
+    }|jsonld }}</script>
 
     <!-- ==================== GOOGLE ANALYTICS  ==================== -->
     {% if get_setting('google_analytics') %}
@@ -609,17 +603,6 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://unpkg.com/swiper@9/swiper-bundle.min.js"></script>
     <script src="{{ url_for('static', filename='js/main.min.js') }}"></script>
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "Bricon Việt Nam",
-      "alternateName": "BRICON Việt Nam",
-      "url": "https://bricon.vn",
-      "logo": "{{ url_for('static', filename='img/logo.png', _external=True) }}",
-      "description": "BRICON là thương hiệu Việt chuyên sản xuất keo dán gạch, keo chà ron và sơn chống thấm theo tiêu chuẩn quốc gia."
-    }
-    </script>
     {% block extra_js %}{% endblock %}
 
     <!-- ==================== CHATBOT WIDGET ==================== -->

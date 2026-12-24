@@ -116,41 +116,6 @@
 
 {% endblock %}
 
-<!-- ==================== SCHEMA.ORG - WEB PAGE ==================== -->
-<script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": "Chính sách - {{ get_setting('website_name', 'Hoangvn')|e }}",
-    "url": "{{ url_for('main.policy', _external=True) }}",
-    "description": "Chính sách đổi trả và bảo mật của {{ get_setting('website_name', 'Hoangvn')|e }}",
-    "publisher": {
-      "@type": "Organization",
-      "name": "{{ get_setting('website_name', 'Hoangvn')|e }}",
-      "url": "{{ get_setting('main_url', request.url_root)|e }}"
-    }
-  }
-</script>
-
 <!-- ==================== SCHEMA.ORG - BREADCRUMB ==================== -->
-<script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Trang chủ",
-        "item": "{{ url_for('main.index', _external=True) }}"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Chính sách",
-        "item": "{{ url_for('main.policy', _external=True) }}"
-      }
-    ]
-  }
-</script>
+<script type="application/ld+json">{{ breadcrumb_ld((active_policy_data.name if active_policy_data else 'Chính sách', self.canonical()|string))|jsonld }}</script>
 
