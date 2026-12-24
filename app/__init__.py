@@ -242,6 +242,10 @@ def create_app(config_class=Config):
             return ''
         return text.replace('\n', '<br>\n')
 
+    # ==================== SEO ====================
+    from app import seo
+    seo.init_app(app)
+
     # ==================== TIMEZONE FILTERS ====================
     @app.template_filter('vn_datetime')
     def vn_datetime_filter(dt, format='%d/%m/%Y %H:%M:%S'):

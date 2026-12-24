@@ -1,4 +1,4 @@
-from flask import render_template, g
+from flask import render_template, g, abort
 from app.main import main_bp
 from app.models import Settings
 from app.models.product import Product, Category
@@ -76,18 +76,8 @@ def about():
     return render_template('public/about.html')
 
 
-@main_bp.route('/chinh-sach', defaults={'policy_slug': None})
-@main_bp.route('/chinh-sach/<policy_slug>')
-def policy(policy_slug):
-    """
-    Hiển thị trang chính sách.
-    Nếu có policy_slug, chỉ hiển thị chính sách đó.
-    Nếu không, hiển thị chính sách đầu tiên có nội dung.
-    """
-    # ✅ THÊM: Load popup
-    g.popup = Popup.get_active_popup(page='all')
-
-    # Lấy tất cả các cài đặt chính sách từ DB
+def get_available_policies():
+    """Các chính sách đã có nội dung trong Cài đặt"""
     all_policies_settings = {
         'dieu-khoan-dich-vu': {
             'name': 'Điều khoản dịch vụ',
@@ -117,9 +107,23 @@ def policy(policy_slug):
     }
 
     # Chỉ giữ lại các chính sách có nội dung
-    available_policies = {
+    return {
         slug: data for slug, data in all_policies_settings.items() if data['content']
     }
+
+
+@main_bp.route('/chinh-sach', defaults={'policy_slug': None})
+@main_bp.route('/chinh-sach/<policy_slug>')
+def policy(policy_slug):
+    """
+    Hiển thị trang chính sách.
+    Nếu có policy_slug, chỉ hiển thị chính sách đó.
+    Nếu không, hiển thị chính sách đầu tiên có nội dung.
+    """
+    # ✅ THÊM: Load popup
+    g.popup = Popup.get_active_popup(page='all')
+
+    available_policies = get_available_policies()
 
     # Nếu không có chính sách nào, hiển thị trang trống
     if not available_policies:
@@ -134,7 +138,9 @@ def policy(policy_slug):
     else:
         active_policy_slug = policy_slug
 
-    active_policy_data = available_policies[active_policy_slug]
+    active_policy_data = available_policies.get(active_policy_slug)
+    if active_policy_data is None:
+        abort(404)
 
     return render_template(
         'public/policy.html',
