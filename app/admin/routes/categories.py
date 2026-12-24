@@ -4,6 +4,7 @@ Quản lý danh mục sản phẩm
 """
 
 from flask import render_template, request, flash, redirect, url_for
+from werkzeug.datastructures import FileStorage
 from app import db
 from app.models.product import Category
 from app.forms.product import CategoryForm
@@ -75,11 +76,13 @@ def edit_category(id):
             from app.utils import delete_file
             delete_file(category.image)
             category.image = None
-        elif form.image.data:
-            # Upload ảnh mới
-            result = save_upload_file(form.image.data, folder='categories')
-            image_path = result[0] if isinstance(result, tuple) else result
-            category.image = image_path
+        elif isinstance(form.image.data, FileStorage):
+            # Chỉ khi thật sự chọn ảnh mới: không chọn thì form.image.data là đường dẫn ảnh cũ
+            image_path, _ = save_upload_file(form.image.data, folder='categories')
+            if image_path:
+                category.image = image_path
+            else:
+                flash('Không tải được ảnh mới lên, danh mục vẫn giữ ảnh cũ.', 'warning')
 
         category.name = form.name.data
         category.slug = form.slug.data
