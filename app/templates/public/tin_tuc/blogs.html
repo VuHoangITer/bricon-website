@@ -2,9 +2,7 @@
 
 {% block meta_robots %}{% if current_search %}noindex, follow{% else %}{{ super() }}{% endif %}{% endblock %}
 
-{% block title %}
-    Tin tức - {{ get_setting('website_name', '') }}
-{% endblock %}
+{% block title %}Tin tức{{ page_suffix() }} - {{ get_setting('website_name', 'BRICON VIỆT NAM') }}{% endblock %}
 
 {% block meta_description %}
    {{ get_setting('blog_meta_description', '') }}

@@ -1,33 +1,21 @@
 {% extends 'layouts/base.html' %}
 
-{% block title %}
-    {{ blog.title }} - {{ get_setting('website_name', '') }}
-{% endblock %}
+{% block title %}{{ blog.meta_title or blog.title }} - {{ get_setting('website_name', 'BRICON VIỆT NAM') }}{% endblock %}
 
-{% block meta_description %}
-    {{ blog.excerpt[:160] if blog.excerpt else blog.content[:160]|striptags }}
-{% endblock %}
+{% block meta_description %}{{ (blog.meta_description or blog.excerpt or blog.content)|meta_text }}{% endblock %}
 
-<!-- ==================== CUSTOM OG TAGS FOR BLOG ==================== -->
+{% block og_image %}{{ absolute_url(blog.image) if blog.image else super() }}{% endblock %}
+{% block og_type %}article{% endblock %}
+
 {% block extra_css %}
-<meta property="og:title" content="{{ blog.title }}" />
-<meta
-  property="og:description"
-  content="{{ blog.excerpt[:200] if blog.excerpt else blog.content[:200]|striptags }}"
-/>
-<meta
-  property="og:image"
-  content="{{ blog.image if blog.image else get_setting('default_share_image', '/static/img/default-share.jpg') }}"
-/>
-<meta property="og:type" content="article" />
 <meta
   property="article:published_time"
-  content="{{ blog.created_at|vn_datetime('%Y-%m-%dT%H:%M:%S') }}"
+  content="{{ blog.created_at|vn_datetime('%Y-%m-%dT%H:%M:%S+07:00') }}"
 />
 {% if blog.updated_at %}
 <meta
   property="article:modified_time"
-  content="{{ blog.updated_at|vn_datetime('%Y-%m-%dT%H:%M:%S') }}"
+  content="{{ blog.updated_at|vn_datetime('%Y-%m-%dT%H:%M:%S+07:00') }}"
 />
 {% endif %} {% if blog.author %}
 <meta property="article:author" content="{{ blog.author }}" />

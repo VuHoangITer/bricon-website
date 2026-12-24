@@ -1,8 +1,6 @@
 {% extends 'layouts/base.html' %}
 
-{% block title %}
-{{ get_setting('meta_title', 'Giới thiệu - Bricon Việt Nam') }}
-{% endblock %}
+{% block title %}Giới thiệu - {{ get_setting('website_name', 'BRICON VIỆT NAM') }}{% endblock %}
 
 {% block meta_description %}
 {{ get_setting('about_meta_description', 'Về chúng tôi - Bricon Việt Nam, thương hiệu keo dán gạch, keo chà ron và giải pháp chống thấm dành cho công trình Việt.') }}

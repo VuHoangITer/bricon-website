@@ -1,33 +1,12 @@
 {%- extends 'layouts/base.html' -%}
 
-{% block title %}
-    {{ project.title }} - Dự án tiêu biểu -
-    {{ get_setting('website_name') }}
-{% endblock %}
+{% block title %}{{ project.title }} - Dự án tiêu biểu - {{ get_setting('website_name', 'BRICON VIỆT NAM') }}{% endblock %}
 
-{% block meta_description %}
-    {{
-        project.description[:160] if project.description else
-        'Dự án ' + project.title + ' tại ' + project.location
-    }}
-{% endblock %}
+{% block meta_description %}{{ (project.description or ('Dự án ' ~ project.title ~ (' tại ' ~ project.location if project.location else '')))|meta_text }}{% endblock %}
 
-<!-- ==================== CUSTOM OG TAGS FOR PROJECT ==================== -->
-{% block extra_css %}
-<meta
-  property="og:title"
-  content="{{ project.title }} - {{ get_setting('website_name') }}"
-/>
-<meta
-  property="og:description"
-  content="{{ project.description[:200] if project.description else 'Dự án tiêu biểu' }}"
-/>
-<meta
-  property="og:image"
-  content="{{ project.image if project.image else get_setting('default_share_image', '/static/img/default-share.jpg') }}"
-/>
-<meta property="og:type" content="article" />
-{% endblock %} {% block content %}
+{% block og_image %}{{ absolute_url(project.image) if project.image else super() }}{% endblock %}
+{% block og_type %}article{% endblock %}
+ {% block content %}
 <!-- ==================== BREADCRUMB & PAGE HEADER ==================== -->
 <div class="page-header bg-light py-4">
   <div class="container">

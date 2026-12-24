@@ -103,24 +103,22 @@
     <!-- ==================== OG TAGS  ==================== -->
     <meta
       property="og:title"
-      content="{{ get_setting('og_title', get_setting('meta_title', 'BRICON VIỆT NAM | Keo của người Việt')) }}"
+      content="{{ self.title()|trim }}"
     />
     <meta
       property="og:description"
-      content="{{ get_setting('og_description', 'Keo dán gạch BRICON - Keo của người Việt, kết dính bền lâu') }}"
+      content="{{ self.meta_description()|trim }}"
     />
     <meta
       property="og:image"
-      content="{{ get_setting('og_image', get_setting('default_share_image', url_for('static', filename='img/default-share.jpg', _external=True))) }}"
+      content="{% block og_image %}{{ absolute_url(get_setting('og_image', get_setting('default_share_image', '/static/img/default-share.jpg'))) }}{% endblock %}"
     />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
       content="{{ get_setting('website_name', 'BRICON VIỆT NAM') }}"
     />
     <meta property="og:url" content="{{ self.canonical() }}" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}" />
     <meta
       property="og:site_name"
       content="{{ get_setting('website_name', 'BRICON VIỆT NAM') }}"
@@ -131,15 +129,15 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="{{ get_setting('og_title', get_setting('meta_title', 'BRICON VIỆT NAM')) }}"
+      content="{{ self.title()|trim }}"
     />
     <meta
       name="twitter:description"
-      content="{{ get_setting('og_description', 'Keo của người Việt') }}"
+      content="{{ self.meta_description()|trim }}"
     />
     <meta
       name="twitter:image"
-      content="{{ get_setting('og_image', get_setting('default_share_image', url_for('static', filename='img/default-share.jpg', _external=True))) }}"
+      content="{{ self.og_image()|trim }}"
     />
 
     <!-- ==================== SCHEMA.ORG  ==================== -->

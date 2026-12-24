@@ -1,18 +1,13 @@
 {% extends 'layouts/base.html' %}
 
-{% block title %}
-    {{ product.name }} - {{ get_setting('website_name', '') }}
-{% endblock %}
+{% block title %}{{ product.name }} - {{ get_setting('website_name', 'BRICON VIỆT NAM') }}{% endblock %}
 
-{% block meta_description %}
-    {{ rendered_meta_description }}
-{% endblock %}
+{% block meta_description %}{{ rendered_meta_description }}{% endblock %}
+
+{% block og_image %}{{ absolute_url(product.image) if product.image else super() }}{% endblock %}
+{% block og_type %}product{% endblock %}
 
 {% block extra_css %}
-<meta property="og:title" content="{{ product.name }} - {{ get_setting('website_name', '') }}" />
-<meta property="og:description" content="{{ product.description[:200] if product.description else 'Keo dán gạch, keo chà ron, chống thấm BRICON - Keo của người Việt' }}" />
-<meta property="og:image" content="{{ product.image if product.image else get_setting('default_share_image', '/static/img/default-share.jpg') }}" />
-<meta property="og:type" content="product" />
 {% if product.price and product.price > 0 %}
 <meta property="product:price:amount" content="{{ product.price|round|int }}" />
 <meta property="product:price:currency" content="VND" />
