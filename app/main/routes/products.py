@@ -1,6 +1,7 @@
 from flask import render_template, request, redirect, url_for, flash
 from app.main import main_bp
-from app import db, cache_manager
+from app.main.view_counter import count_view
+from app import cache_manager
 from app.models.product import Product, Category, get_cached_products
 from app.models.settings import get_setting
 from sqlalchemy.orm import joinedload
@@ -154,8 +155,7 @@ def product_detail(slug):
         .filter_by(slug=slug, is_active=True).first_or_404()
 
     # Tăng lượt xem
-    product.views += 1
-    db.session.commit()
+    count_view(product, Product.views)
 
     # ✅ LẤY RELATED PRODUCTS TỪ CACHE
     cache_key = f'related_products_{product.category_id}_{product.id}'

@@ -1,5 +1,6 @@
 from flask import render_template, request, redirect, url_for
 from app.main import main_bp
+from app.main.view_counter import count_view
 from app import db
 from app.models.job import Job
 from app.models.features import feature_required
@@ -37,8 +38,7 @@ def job_detail(slug):
     job = Job.query.filter_by(slug=slug, is_active=True).first_or_404()
 
     # Tăng lượt xem
-    job.view_count += 1
-    db.session.commit()
+    count_view(job, Job.view_count)
 
     # Các vị trí khác
     other_jobs = Job.query.filter(

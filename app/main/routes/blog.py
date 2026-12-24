@@ -1,6 +1,6 @@
 from flask import render_template, request, redirect, url_for
 from app.main import main_bp
-from app import db
+from app.main.view_counter import count_view
 from app.models.content import Blog, FAQ
 from app.models.settings import get_setting
 from sqlalchemy import or_
@@ -74,8 +74,7 @@ def blog_detail(slug):
             ).first_or_404()
 
     # Tăng lượt xem
-    blog.views += 1
-    db.session.commit()
+    count_view(blog, Blog.views)
 
     # Bài viết liên quan (cùng category hoặc mới nhất)
     related_blogs = (Blog.query

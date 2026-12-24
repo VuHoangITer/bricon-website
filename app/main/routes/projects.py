@@ -1,6 +1,6 @@
 from flask import render_template, request, redirect, url_for
 from app.main import main_bp
-from app import db
+from app.main.view_counter import count_view
 from app.models.media import Project
 from app.project_config import PROJECT_TYPES
 from sqlalchemy.orm import load_only
@@ -50,8 +50,7 @@ def project_detail(slug):
     project = Project.query.filter_by(slug=slug, is_active=True).first_or_404()
 
     # Tăng lượt xem
-    project.view_count += 1
-    db.session.commit()
+    count_view(project, Project.view_count)
 
     # Dự án liên quan
     related = (Project.query
