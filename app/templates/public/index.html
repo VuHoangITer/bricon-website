@@ -9,6 +9,10 @@
 {% endblock %}
 
 {% block content %}
+{# Banner đầu không có chữ (hoặc banner đang tắt) thì dùng H1 ẩn để trang chủ luôn có đúng 1 H1 #}
+{% if not (is_feature_enabled('banners') and banners and banners[0].title) %}
+<h1 class="visually-hidden">Keo dán gạch, keo chà ron và chống thấm {{ get_setting('website_name', 'BRICON') }}</h1>
+{% endif %}
 
 
 {% if is_feature_enabled('banners') and banners %}
