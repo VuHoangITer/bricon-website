@@ -1,5 +1,7 @@
 {% extends 'layouts/base.html' %}
 
+{% block meta_robots %}{% if current_search %}noindex, follow{% else %}{{ super() }}{% endif %}{% endblock %}
+
 {% block title %}
     Tin tức - {{ get_setting('website_name', '') }}
 {% endblock %}

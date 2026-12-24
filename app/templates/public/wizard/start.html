@@ -1,5 +1,7 @@
 {% extends 'layouts/base.html' %}
 
+{% block meta_robots %}noindex, follow{% endblock %}
+
 {% block title %}{{ wizard.name }} - {{ get_setting('website_name') }}{% endblock %}
 
 {% block content %}

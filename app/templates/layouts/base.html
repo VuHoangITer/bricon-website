@@ -56,9 +56,9 @@
     />
     <meta
       name="googlebot"
-      content="{% block meta_googlebot %}index, follow{% endblock %}"
+      content="{% block meta_googlebot %}{{ self.meta_robots() }}{% endblock %}"
     />
-    <link rel="canonical" href="{{ request.url }}" />
+    <link rel="canonical" href="{% block canonical %}{{ canonical_url() }}{% endblock %}" />
 
     <!-- ==================== FAVICON - MULTIPLE FORMATS ==================== -->
     <link
@@ -119,7 +119,7 @@
       property="og:image:alt"
       content="{{ get_setting('website_name', 'BRICON VIỆT NAM') }}"
     />
-    <meta property="og:url" content="{{ request.url }}" />
+    <meta property="og:url" content="{{ self.canonical() }}" />
     <meta property="og:type" content="website" />
     <meta
       property="og:site_name"

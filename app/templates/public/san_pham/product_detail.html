@@ -12,7 +12,6 @@
 <meta property="og:title" content="{{ product.name }} - {{ get_setting('website_name', '') }}" />
 <meta property="og:description" content="{{ product.description[:200] if product.description else 'Keo dán gạch, keo chà ron, chống thấm BRICON - Keo của người Việt' }}" />
 <meta property="og:image" content="{{ product.image if product.image else get_setting('default_share_image', '/static/img/default-share.jpg') }}" />
-<meta property="og:url" content="{{ request.url }}" />
 <meta property="og:type" content="product" />
 <meta property="product:price:amount" content="{{ product.price }}" />
 <meta property="product:price:currency" content="VND" />

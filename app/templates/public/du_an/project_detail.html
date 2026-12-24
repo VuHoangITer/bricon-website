@@ -26,7 +26,6 @@
   property="og:image"
   content="{{ project.image if project.image else get_setting('default_share_image', '/static/img/default-share.jpg') }}"
 />
-<meta property="og:url" content="{{ request.url }}" />
 <meta property="og:type" content="article" />
 {% endblock %} {% block content %}
 <!-- ==================== BREADCRUMB & PAGE HEADER ==================== -->

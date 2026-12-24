@@ -186,6 +186,13 @@ def create_app(config_class=Config):
             **feature_context
         }
 
+    # ==================== SEO ====================
+    from app import seo
+    seo.init_app(app)
+
+    # ==================== WWW -> TÊN MIỀN CHÍNH ====================
+    app.before_request(seo.redirect_www)
+
     # ==================== POPUP INJECTION ====================
     @app.before_request
     def inject_popup():
@@ -241,10 +248,6 @@ def create_app(config_class=Config):
         if not text:
             return ''
         return text.replace('\n', '<br>\n')
-
-    # ==================== SEO ====================
-    from app import seo
-    seo.init_app(app)
 
     # ==================== TIMEZONE FILTERS ====================
     @app.template_filter('vn_datetime')

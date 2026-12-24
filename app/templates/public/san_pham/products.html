@@ -1,5 +1,7 @@
 {% extends 'layouts/base.html' %}
 
+{% block meta_robots %}{% if current_search %}noindex, follow{% else %}{{ super() }}{% endif %}{% endblock %}
+
 {% block meta_description %}{{ get_setting('products_meta_description', '') }}{% endblock %}
 
 {% block extra_css %}
