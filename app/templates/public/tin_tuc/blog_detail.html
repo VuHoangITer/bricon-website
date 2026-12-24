@@ -2,7 +2,7 @@
 
 {% block title %}{{ blog.meta_title or blog.title }} - {{ get_setting('website_name', 'BRICON VIỆT NAM') }}{% endblock %}
 
-{% block meta_description %}{{ (blog.meta_description or blog.excerpt or blog.content)|meta_text }}{% endblock %}
+{% block meta_description %}{{ blog.meta_description|meta_text or blog.excerpt|meta_text or blog.content|meta_text or blog.title }}{% endblock %}
 
 {% block og_image %}{{ absolute_url(blog.image) if blog.image else super() }}{% endblock %}
 {% block og_type %}article{% endblock %}
@@ -290,7 +290,7 @@
     'author': {'@type': 'Person', 'name': blog.author} if blog.author else {'@type': 'Organization', 'name': get_setting('website_name'), 'url': site_url('main.index')},
     'publisher': {'@type': 'Organization', 'name': get_setting('website_name', 'BRICON VIỆT NAM'), 'logo': {'@type': 'ImageObject', 'url': absolute_url(get_setting('logo_url', '/static/img/logo.png'))}},
     'mainEntityOfPage': {'@type': 'WebPage', '@id': canonical_url()},
-    'description': (blog.excerpt or blog.content)|meta_text(300)
+    'description': blog.excerpt|meta_text(300) or blog.content|meta_text(300) or blog.title
   }|jsonld }}</script>
 
 <!-- ==================== SCHEMA.ORG - BREADCRUMB ==================== -->
