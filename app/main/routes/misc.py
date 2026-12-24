@@ -1,9 +1,9 @@
-from flask import render_template, request, redirect, url_for, send_from_directory, current_app, abort, jsonify
+from flask import render_template, request, redirect, url_for, current_app, jsonify, Response
 from app.main import main_bp
 from app.models.product import Product
 from app.models.content import Blog
+from app.seo import build_sitemap, build_robots
 from sqlalchemy import or_
-import os
 
 
 @main_bp.route('/tim-kiem')
@@ -559,19 +559,10 @@ def old_search():
 
 @main_bp.route('/sitemap.xml')
 def sitemap():
-    """Phục vụ file sitemap.xml"""
-    sitemap_path = os.path.join(current_app.static_folder, 'sitemap.xml')
-    if os.path.exists(sitemap_path):
-        return send_from_directory(current_app.static_folder, 'sitemap.xml', mimetype='application/xml')
-    else:
-        abort(404, description="Sitemap not found")
+    """Sitemap tạo trực tiếp từ database nên luôn có bài và sản phẩm mới"""
+    return Response(build_sitemap(), mimetype='application/xml')
 
 
 @main_bp.route('/robots.txt')
 def robots_txt():
-    """Phục vụ file robots.txt"""
-    robots_path = os.path.join(current_app.static_folder, 'robots.txt')
-    if os.path.exists(robots_path):
-        return send_from_directory(current_app.static_folder, 'robots.txt', mimetype='text/plain')
-    else:
-        abort(404, description="Robots.txt not found")
+    return Response(build_robots(), mimetype='text/plain')

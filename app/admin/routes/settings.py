@@ -9,7 +9,7 @@
 
 🔒 Permission: manage_settings
 
-📝 Note: Tạo sitemap.xml và robots.txt sau khi save
+📝 Note: sitemap.xml và robots.txt được tạo tự động, xem app/seo.py
 """
 
 from flask import render_template, request, flash, redirect, url_for, jsonify
@@ -19,7 +19,6 @@ from app.forms.settings import SettingsForm
 from app.utils import save_upload_file
 from app.decorators import permission_required
 from app.admin import admin_bp
-from app.admin.utils.generators import generate_sitemap, generate_robots_txt
 
 @admin_bp.route('/settings', methods=['GET', 'POST'])
 @permission_required('manage_settings')
@@ -146,13 +145,6 @@ def settings():
         set_setting('return_policy', form.return_policy.data, 'content', 'Chính sách đổi trả')
         set_setting('warranty_policy', form.warranty_policy.data, 'content', 'Chính sách bảo hành')
         set_setting('privacy_policy', form.privacy_policy.data, 'content', 'Chính sách bảo mật')
-
-        # ==================== GENERATE SEO FILES ====================
-        try:
-            generate_sitemap()
-            generate_robots_txt()
-        except Exception as e:
-            flash(f'Cảnh báo: Không thể tạo sitemap/robots.txt - {str(e)}', 'warning')
 
         # ✅ CLEAR CACHE SAU KHI SAVE SETTINGS
         cache_manager.clear()
