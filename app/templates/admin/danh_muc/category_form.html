@@ -37,8 +37,13 @@
                 </div>
 
                 <div class="col-12">
-                    <label class="form-label">Mô tả</label>
-                    {{ form.description(class="form-control", rows="4", placeholder="Mô tả về danh mục") }}
+                    <label class="form-label">Bài giới thiệu danh mục</label>
+                    {{ form.description(class="form-control", id="editor", rows="10") }}
+                    <small class="text-muted d-block mt-1">
+                        Hiện dưới danh sách sản phẩm của danh mục. Để trống thì trang không có phần này.
+                        Mở đầu bằng 1–2 câu giới thiệu (Google thường dùng làm mô tả), rồi mới tới các mục.
+                        Dùng Heading 2 cho mục lớn, Heading 3 cho mục nhỏ và từng câu hỏi thường gặp.
+                    </small>
                 </div>
 
                 <!-- ✅ FIELD UPLOAD ẢNH -->
@@ -147,4 +152,126 @@ function deleteCurrentImage() {
     }
 }
 </script>
+
+<!-- ==================== CKEDITOR 5 ==================== -->
+<script src="https://cdn.ckeditor.com/ckeditor5/43.3.1/ckeditor5.umd.js"></script>
+<link rel="stylesheet" href="https://cdn.ckeditor.com/ckeditor5/43.3.1/ckeditor5.css" />
+
+<script>
+const {
+    ClassicEditor,
+    Essentials,
+    Bold,
+    Italic,
+    Underline,
+    Strikethrough,
+    Font,
+    Paragraph,
+    Heading,
+    Link,
+    List,
+    Image,
+    ImageCaption,
+    ImageStyle,
+    ImageToolbar,
+    ImageUpload,
+    ImageResize,
+    LinkImage,
+    Table,
+    TableToolbar,
+    BlockQuote,
+    Code,
+    Alignment,
+    Undo
+} = CKEDITOR;
+
+let editorInstance;
+
+class MyUploadAdapter {
+    constructor(loader) {
+        this.loader = loader;
+    }
+
+    upload() {
+        return this.loader.file.then(file => {
+            return new Promise((resolve, reject) => {
+                const formData = new FormData();
+                formData.append('upload', file);
+                const csrfToken = document.querySelector('input[name="csrf_token"]').value;
+
+                fetch('{{ url_for("admin.ckeditor_upload_image") }}', {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-CSRFToken': csrfToken }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.url) {
+                        resolve({ default: data.url });
+                    } else {
+                        reject(data.error.message);
+                    }
+                })
+                .catch(error => reject('Lỗi kết nối: ' + error.message));
+            });
+        });
+    }
+
+    abort() {}
+}
+
+function MyCustomUploadAdapterPlugin(editor) {
+    editor.plugins.get('FileRepository').createUploadAdapter = (loader) => {
+        return new MyUploadAdapter(loader);
+    };
+}
+
+ClassicEditor
+    .create(document.querySelector('#editor'), {
+        plugins: [
+            Essentials, Bold, Italic, Underline, Strikethrough,
+            Font, Paragraph, Heading, Link, List,
+            Image, ImageCaption, ImageStyle, ImageToolbar, ImageUpload, ImageResize, LinkImage,
+            Table, TableToolbar, BlockQuote, Code, Alignment, Undo,
+            MyCustomUploadAdapterPlugin
+        ],
+        toolbar: {
+            items: [
+                'heading', '|',
+                'bold', 'italic', 'underline', 'strikethrough', '|',
+                'fontSize', 'fontColor', 'fontBackgroundColor', '|',
+                'link', 'bulletedList', 'numberedList', '|',
+                'uploadImage', 'insertTable', 'blockQuote', 'code', '|',
+                'alignment', '|',
+                'undo', 'redo'
+            ],
+            shouldNotGroupWhenFull: true
+        },
+        image: {
+            toolbar: [
+                'imageStyle:inline', 'imageStyle:wrapText', 'imageStyle:breakText', '|',
+                'toggleImageCaption', '|',
+                'imageTextAlternative', '|',
+                'linkImage'
+            ]
+        }
+    })
+    .then(editor => {
+        editorInstance = editor;
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const content = editorInstance.getData().trim();
+            document.querySelector('#editor').value = content;
+        });
+    })
+    .catch(error => {
+        console.error('❌ Lỗi khởi tạo CKEditor:', error);
+    });
+</script>
+
+<style>
+.ck-content img {
+    max-width: 100%;
+    height: auto;
+}
+</style>
 {% endblock %}

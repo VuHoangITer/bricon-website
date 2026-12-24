@@ -1,0 +1,32 @@
+{# Bài giới thiệu danh mục, nằm dưới danh sách sản phẩm. Soạn trong Admin > Danh mục > Bài giới thiệu.
+   Chỉ hiện ở trang 1 và khi không tìm kiếm, để Google không thấy cùng một bài ở nhiều địa chỉ. #}
+{% if current_category and not current_search and not page_suffix() and current_category.description|meta_text %}
+<style>
+.category-article { margin-top: 40px; padding: 28px 32px; background: #fff; border: 1px solid #eef0f3; border-radius: 16px;
+                    box-shadow: 0 2px 10px rgba(17,24,39,.04); color: #333; font-size: 1.02rem; line-height: 1.8; overflow-wrap: break-word; }
+.category-article > * { max-width: 860px; margin-left: auto; margin-right: auto; }
+.category-article > :first-child { margin-top: 0; }
+.category-article > :last-child { margin-bottom: 0; }
+.category-article h2 { font-size: 1.5rem; font-weight: 700; color: #212529; margin-top: 2rem; margin-bottom: .8rem; }
+.category-article h3 { font-size: 1.18rem; font-weight: 600; color: #212529; margin-top: 1.5rem; margin-bottom: .5rem; }
+.category-article h4 { font-size: 1.05rem; font-weight: 600; margin-top: 1.2rem; margin-bottom: .4rem; }
+.category-article ul, .category-article ol { padding-left: 1.6rem; }
+.category-article a { color: #b45309; text-decoration: underline; }
+.category-article img { max-width: 100%; height: auto; border-radius: 10px; }
+.category-article figure.image { margin-top: 1.5rem; margin-bottom: 1.5rem; text-align: center; }
+.category-article figcaption { padding-top: .4rem; font-size: .92rem; color: #6b7280; }
+.category-article figure.table { display: block; overflow-x: auto; margin-top: 1.2rem; margin-bottom: 1.2rem; }
+.category-article table { width: 100%; border-collapse: collapse; }
+.category-article th, .category-article td { border: 1px solid #e5e7eb; padding: 9px 12px; text-align: left; min-width: 110px; }
+.category-article th { background: #fff8e1; font-weight: 600; }
+.category-article blockquote { border-left: 4px solid #ffc107; padding-left: 1.2rem; color: #555; }
+@media (max-width: 767.98px) {
+    .category-article { margin-top: 28px; padding: 20px 16px; font-size: 1rem; }
+    .category-article h2 { font-size: 1.28rem; }
+    .category-article h3 { font-size: 1.1rem; }
+}
+</style>
+<article class="category-article">
+{{ current_category.description|safe }}
+</article>
+{% endif %}

@@ -4,7 +4,7 @@
 
 {% block title %}{{ current_category.name if current_category else 'Sản phẩm keo dán gạch, keo chà ron, chống thấm' }}{{ page_suffix() }} - {{ get_setting('website_name', 'BRICON VIỆT NAM') }}{% endblock %}
 
-{% block meta_description %}{% if current_category %}{{ (current_category.description or (current_category.name ~ ' ' ~ get_setting('website_name', 'BRICON') ~ ': xem các loại sản phẩm, thông số kỹ thuật và liên hệ để được tư vấn, báo giá.'))|meta_text }}{% else %}{{ get_setting('products_meta_description', '') }}{% endif %}{% endblock %}
+{% block meta_description %}{% if current_category %}{{ current_category.description|meta_text or (current_category.name ~ ' ' ~ get_setting('website_name', 'BRICON') ~ ': xem các loại sản phẩm, thông số kỹ thuật và liên hệ để được tư vấn, báo giá.')|meta_text }}{% else %}{{ get_setting('products_meta_description', '') }}{% endif %}{% endblock %}
 
 {% block extra_css %}
 {% include 'components/card_product_home_css.html' %}
@@ -158,6 +158,8 @@
                     {% endif %}
                 </div>
                 {% endif %}
+
+                {% include 'components/category_article.html' %}
             </div>
 
             <!-- Schema ItemList -->
