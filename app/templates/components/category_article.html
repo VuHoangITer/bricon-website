@@ -1,21 +1,22 @@
-{# Bài giới thiệu danh mục, nằm dưới danh sách sản phẩm. Soạn trong Admin > Danh mục > Bài giới thiệu.
+{# Câu giới thiệu danh mục dưới tiêu đề trang, nút "Tìm hiểu thêm" mở cả bài trong popup.
+   Soạn trong Admin > Danh mục > Bài giới thiệu; câu giới thiệu là đoạn đầu tiên của bài.
+   Cả bài nằm sẵn trong HTML (chỉ ẩn đi) nên Google vẫn đọc đủ: không đổi sang tải khi bấm.
    Chỉ hiện ở trang 1 và khi không tìm kiếm, để Google không thấy cùng một bài ở nhiều địa chỉ. #}
 {% if current_category and not current_search and not page_suffix() and current_category.description|meta_text %}
+{% set intro = current_category.description|first_paragraph %}
+{% set has_more = current_category.description|meta_text(100000)|length > intro|length %}
 <style>
-.category-about { max-width: 980px; margin: 64px auto 8px; }
-.category-about-title { margin: 0 0 22px; text-align: center; font-size: 1.6rem; font-weight: 700; color: #212529; }
-.category-about-title::after { content: ""; display: block; width: 56px; height: 4px; margin: 12px auto 0; border-radius: 4px; background: #ffc107; }
-.category-article { position: relative; color: #333; font-size: 1.02rem; line-height: 1.8; overflow-wrap: break-word; }
-/* Thu gọn: toàn bộ bài vẫn nằm trong trang nên Google vẫn đọc đủ */
-.category-about.is-collapsed .category-article { max-height: 300px; overflow: hidden; }
-.category-about.is-collapsed .category-article::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 130px;
-                                                        background: linear-gradient(rgba(255,255,255,0), #fff); pointer-events: none; }
-.category-about-toggle { display: none; margin: 18px auto 0; padding: 10px 26px; border: 1px solid #ffc107; border-radius: 999px;
-                         background: #fff; color: #212529; font-weight: 600; transition: background .2s ease; }
-.category-about-toggle:hover, .category-about-toggle:focus-visible { background: #ffc107; }
-.category-about-toggle i { display: inline-block; margin-left: 6px; transition: transform .2s ease; }
-.category-about.is-foldable .category-about-toggle { display: block; }
-.category-about:not(.is-collapsed) .category-about-toggle i { transform: rotate(180deg); }
+.category-intro { max-width: 860px; margin: -.6rem 0 1.5rem; color: #4b5563; font-size: 1.02rem; line-height: 1.7; }
+.category-intro-more { display: inline; padding: 0; border: 0; background: none; color: #b45309; font-weight: 600; white-space: nowrap; }
+.category-intro-more:hover { text-decoration: underline; }
+/* Nằm trên cả nút chat và thanh liên hệ nổi của website */
+#categoryModal { z-index: 10060; }
+#categoryModal ~ .modal-backdrop { z-index: 10050; }
+#categoryModal .modal-content { border: 0; border-radius: 16px; }
+#categoryModal .modal-header { padding: 16px 28px; border-bottom: 3px solid #ffc107; }
+#categoryModal .modal-title { font-size: 1.3rem; font-weight: 700; color: #212529; }
+#categoryModal .modal-body { padding: 24px 28px 32px; }
+.category-article { color: #333; font-size: 1.02rem; line-height: 1.8; overflow-wrap: break-word; }
 .category-article > :first-child { margin-top: 0; }
 .category-article > :last-child { margin-bottom: 0; }
 .category-article h2 { font-size: 1.35rem; font-weight: 700; color: #212529; margin-top: 2rem; margin-bottom: .8rem; }
@@ -32,41 +33,35 @@
 .category-article th { background: #fff8e1; font-weight: 600; }
 .category-article blockquote { border-left: 4px solid #ffc107; padding-left: 1.2rem; color: #555; }
 @media (max-width: 767.98px) {
-    .category-about { margin-top: 44px; }
-    .category-about-title { font-size: 1.35rem; margin-bottom: 18px; }
+    .category-intro { font-size: .97rem; }
+    #categoryModal .modal-content { border-radius: 0; }
+    #categoryModal .modal-header { padding: 14px 16px; }
+    #categoryModal .modal-title { font-size: 1.12rem; }
+    #categoryModal .modal-body { padding: 18px 16px 28px; }
     .category-article { font-size: 1rem; }
     .category-article h2 { font-size: 1.22rem; }
     .category-article h3 { font-size: 1.08rem; }
-    .category-about.is-collapsed .category-article { max-height: 240px; }
 }
 </style>
-<section class="category-about">
-    <h2 class="category-about-title">Tìm hiểu về {{ current_category.name }}</h2>
-    <article class="category-article" id="categoryArticle">
+<p class="category-intro">{{ intro }}
+    {% if has_more %}<button type="button" class="category-intro-more" data-bs-toggle="modal" data-bs-target="#categoryModal">Tìm hiểu thêm <i class="bi bi-arrow-right"></i></button>{% endif %}
+</p>
+{% if has_more %}
+<div class="modal fade" id="categoryModal" tabindex="-1" aria-labelledby="categoryModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-md-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="categoryModalTitle">Tìm hiểu về {{ current_category.name }}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <article class="category-article">
 {{ current_category.description|safe }}
-    </article>
-    <button type="button" class="category-about-toggle" aria-controls="categoryArticle" aria-expanded="false"><span>Xem thêm</span><i class="bi bi-chevron-down"></i></button>
-</section>
-<script>
-(function () {
-    var box = document.querySelector('.category-about'), article = box.querySelector('.category-article');
-    var button = box.querySelector('.category-about-toggle');
-    if (article.scrollHeight < 450) return;  // Bài ngắn thì hiện hết, không cần nút
-    function fold(collapsed) {
-        box.classList.toggle('is-collapsed', collapsed);
-        button.setAttribute('aria-expanded', String(!collapsed));
-        button.firstElementChild.textContent = collapsed ? 'Xem thêm' : 'Thu gọn';
-    }
-    box.classList.add('is-foldable');
-    fold(true);
-    button.addEventListener('click', function () {
-        var collapse = !box.classList.contains('is-collapsed');
-        fold(collapse);
-        article.scrollTop = 0;
-        if (collapse) window.scrollTo({ top: box.getBoundingClientRect().top + window.scrollY - 120, behavior: 'instant' });
-    });
-    // Dùng phím Tab tới một liên kết đang bị ẩn thì mở bài ra
-    article.addEventListener('focusin', function () { if (box.classList.contains('is-collapsed')) { fold(false); article.scrollTop = 0; } });
-})();
-</script>
+                </article>
+            </div>
+        </div>
+    </div>
+</div>
+<script>document.body.appendChild(document.getElementById('categoryModal'));  // Ra ngoài cùng để không bị phần tử khác che</script>
+{% endif %}
 {% endif %}

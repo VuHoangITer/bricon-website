@@ -75,6 +75,7 @@
                     Danh sách sản phẩm
                 {% endif %}
             </h1>
+            {% include 'components/category_article.html' %}
             <!-- ==================== FILTER BAR ==================== -->
             {% set cat_slug = current_category.slug if current_category else None %}
             {% set keep_search = current_search if current_search else None %}
@@ -158,8 +159,6 @@
                     {% endif %}
                 </div>
                 {% endif %}
-
-                {% include 'components/category_article.html' %}
             </div>
 
             <!-- Schema ItemList -->

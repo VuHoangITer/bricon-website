@@ -74,6 +74,15 @@ def meta_text(value, length=160):
     return text[:length - 1].rsplit(' ', 1)[0].rstrip(' ,.;:-–') + '…'
 
 
+def first_paragraph(value, length=260):
+    """Đoạn chữ đầu tiên trong nội dung HTML, dùng làm câu giới thiệu ngắn"""
+    for paragraph in re.findall(r'<p\b[^>]*>(.*?)</p>', str(value or ''), re.S | re.I):
+        text = meta_text(paragraph, length)
+        if text:
+            return text
+    return meta_text(value, length)
+
+
 def _prune(value):
     """Bỏ các trường rỗng để không khai dữ liệu trống"""
     if isinstance(value, dict):
@@ -163,6 +172,7 @@ def build_robots():
 def init_app(app):
     app.add_template_filter(jsonld)
     app.add_template_filter(meta_text)
+    app.add_template_filter(first_paragraph)
     app.add_template_global(site_url)
     app.add_template_global(absolute_url)
     app.add_template_global(canonical_url)
