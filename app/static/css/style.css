@@ -2074,7 +2074,7 @@ section h2 {
   height:var(--cb-btn);
   border-radius:999px;
   border:1px solid var(--br-border);
-  background:transparent;
+  background:#fff; /* ảnh bot có phần trong suốt */
   box-shadow:0 12px 30px rgba(0,0,0,.14);
   display:grid;
   place-items:center;
