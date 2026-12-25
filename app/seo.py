@@ -3,11 +3,12 @@ SEO kỹ thuật dùng chung: địa chỉ gốc, canonical, chuyển hướng w
 """
 import html
 import json
+import os
 import re
 import xml.etree.ElementTree as ET
 from urllib.parse import quote, urlsplit
 
-from flask import redirect, request, url_for
+from flask import current_app, redirect, request, url_for
 from jinja2.utils import htmlsafe_json_dumps
 
 # Các trang danh sách có phân trang: ?page=2 là nội dung riêng nên được giữ trong canonical
@@ -169,10 +170,23 @@ def build_robots():
 
 
 # ==================== ĐĂNG KÝ ====================
+def asset_url(filename):
+    """
+    Địa chỉ file CSS/JS kèm mốc sửa đổi (?v=...). Máy chủ cho trình duyệt giữ file tĩnh 30 ngày,
+    nên file đổi thì địa chỉ phải đổi theo, khách mới nhận được bản mới ngay.
+    """
+    try:
+        version = int(os.path.getmtime(os.path.join(current_app.static_folder, filename)))
+    except OSError:
+        return url_for('static', filename=filename)
+    return url_for('static', filename=filename, v=version)
+
+
 def init_app(app):
     app.add_template_filter(jsonld)
     app.add_template_filter(meta_text)
     app.add_template_filter(first_paragraph)
+    app.add_template_global(asset_url)
     app.add_template_global(site_url)
     app.add_template_global(absolute_url)
     app.add_template_global(canonical_url)
