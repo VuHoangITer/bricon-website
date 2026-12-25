@@ -706,9 +706,15 @@ class ChatbotWidget {
     this.sendBtn.style.opacity = enabled ? "1" : "0.5";
   }
 
+  // Đưa câu khách vừa hỏi lên đầu khung để đọc câu trả lời từ trên xuống; chưa hỏi gì thì cuộn xuống cuối
   scrollToBottom() {
     setTimeout(() => {
-      this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+      const box = this.messagesContainer;
+      const questions = box.querySelectorAll(".chatbot-message.user");
+      const last = questions[questions.length - 1];
+      box.scrollTop = last
+        ? box.scrollTop + last.getBoundingClientRect().top - box.getBoundingClientRect().top - 10
+        : box.scrollHeight;
     }, 100);
   }
 
