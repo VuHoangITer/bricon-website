@@ -347,6 +347,68 @@
     font-size: 0.95rem;
   }
 
+  /* Bảng trong bài viết: CKEditor xuất <figure class="table"><table>, trùng class .table của Bootstrap */
+  .blog-content-detail figure.table {
+    margin: 1.5rem 0;
+    overflow-x: auto;
+  }
+
+  .blog-content-detail table {
+    width: 100%;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #e2e2e2;
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .blog-content-detail table th,
+  .blog-content-detail table td {
+    padding: 0.75rem 1rem;
+    border: 0 solid #e2e2e2;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .blog-content-detail table tr > :last-child {
+    border-right-width: 0;
+  }
+
+  .blog-content-detail table > :last-child > tr:last-child > * {
+    border-bottom-width: 0;
+  }
+
+  .blog-content-detail table th {
+    background-color: #fff3c4;
+    color: #222;
+    font-weight: 700;
+  }
+
+  .blog-content-detail table tbody tr:nth-child(even) > td {
+    background-color: #fafafa;
+  }
+
+  .blog-content-detail table p {
+    margin: 0;
+  }
+
+  @media (max-width: 575.98px) {
+    .blog-content-detail table {
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .blog-content-detail table th,
+    .blog-content-detail table td {
+      padding: 0.55rem 0.6rem;
+    }
+  }
+
   /* Căn chỉnh ảnh trái/phải */
   .blog-content-detail .image-style-align-left,
   .blog-content-detail .image-style-side {
