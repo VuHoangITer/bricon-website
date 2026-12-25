@@ -2,12 +2,24 @@
 {# Vẽ lại static/img/chatbot_logo.png bằng SVG để mắt và đầu cử động được.
    Nếu admin tải logo chatbot riêng thì dùng ảnh đó. #}
 {% set bot_logo = get_setting('logo_chatbot_url', '') %}
-{% macro bot_face() %}
+{% macro bot_face(juggle=false) %}
 {% if bot_logo and 'chatbot_logo.png' not in bot_logo %}
 <img src="{{ bot_logo }}" alt="" />
 {% else %}
 <svg class="bot-face" viewBox="0 0 972 972" aria-hidden="true" focusable="false">
   <circle cx="488" cy="480" r="405" fill="#f8c24a" />
+  {% if juggle %}
+  <g class="bot-juggle">
+    {% for bag in ['bao-dan-gach-do', 'bao-dan-gach-vang', 'bao-cha-ron'] %}
+    <g class="bot-bag">
+      <image href="{{ asset_url('img/' ~ bag ~ '.webp') }}" x="-125" y="-125" width="250" height="250" />
+    </g>
+    {% endfor %}
+    <circle class="bot-hand" cx="290" cy="690" r="40" fill="#fff" />
+    <circle class="bot-hand bot-hand-right" cx="686" cy="690" r="40" fill="#fff" />
+  </g>
+  {% endif %}
+  <g class="bot-body">
   <g class="bot-head">
     <g fill="#fff">
       <circle cx="488" cy="225" r="29" />
@@ -17,6 +29,7 @@
     <path d="M488 354c132 0 170 16 170 126s-38 126-170 126-171-16-171-126 39-126 171-126z" fill="#f8c24a" />
     <rect class="bot-eye" x="391" y="446" width="44" height="69" rx="22" fill="#fff" />
     <rect class="bot-eye bot-eye-wink" x="541" y="446" width="44" height="69" rx="22" fill="#fff" />
+  </g>
   </g>
 </svg>
 {% endif %}
@@ -35,7 +48,7 @@
   id="chatbotButton"
   aria-label="Mở trò chuyện"
 >
-  {{ bot_face() }}
+  {{ bot_face(juggle=true) }}
 </button>
 
 <style>
@@ -56,6 +69,44 @@
   }
   .bot-eye-wink {
     animation-name: bot-blink-wink;
+  }
+  /* Tung hứng bao keo: bao bay vòng cung trên đầu rồi chuyền lại sau đầu */
+  .bot-body {
+    transition: transform 0.5s ease;
+  }
+  .bot-juggle {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .juggling .bot-body {
+    transform: translate(185px, 306px) scale(0.62);
+  }
+  .juggling .bot-juggle {
+    opacity: 1;
+  }
+  .juggling .bot-bag {
+    animation: bot-toss 1.8s linear infinite;
+  }
+  .juggling .bot-bag:nth-child(2) { animation-delay: -0.6s; }
+  .juggling .bot-bag:nth-child(3) { animation-delay: -1.2s; }
+  .juggling .bot-hand {
+    animation: bot-hand 0.6s ease-in-out infinite;
+  }
+  .juggling .bot-hand-right { animation-delay: -0.3s; }
+  @keyframes bot-toss {
+    0% { transform: translate(686px, 610px) rotate(18.0deg); }
+    9.5% { transform: translate(636px, 435px) rotate(13.5deg); }
+    19% { transform: translate(587px, 310px) rotate(9.0deg); }
+    28.5% { transform: translate(538px, 235px) rotate(4.5deg); }
+    38% { transform: translate(488px, 210px) rotate(0.0deg); }
+    47.5% { transform: translate(438px, 235px) rotate(-4.5deg); }
+    57% { transform: translate(389px, 310px) rotate(-9.0deg); }
+    66.5% { transform: translate(340px, 435px) rotate(-13.5deg); }
+    76% { transform: translate(290px, 610px) rotate(-18.0deg); }
+    100% { transform: translate(686px, 610px) rotate(18deg); }
+  }
+  @keyframes bot-hand {
+    50% { transform: translateY(-34px); }
   }
   @keyframes bot-sway {
     0%, 50%, 100% { transform: rotate(0); }
@@ -263,6 +314,22 @@
 </div>
 
 <script>
+  // Bot tung hứng bao keo khoảng 7 giây: lúc vừa vào trang, khi rê chuột vào và mỗi 30 giây
+  document.addEventListener("DOMContentLoaded", function () {
+    var bot = document.getElementById("chatbotButton");
+    if (!bot.querySelector(".bot-juggle") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    function juggle() {
+      if (document.hidden || bot.classList.contains("juggling")) return;
+      bot.classList.add("juggling");
+      setTimeout(function () { bot.classList.remove("juggling"); }, 7200);
+    }
+
+    setTimeout(juggle, 2000);
+    setInterval(juggle, 30000);
+    bot.addEventListener("mouseenter", juggle);
+  });
+
   // Lời chào: hiện sau 2 giây, tự ẩn sau 6 giây, mỗi lượt vào web chỉ chào một lần
   document.addEventListener("DOMContentLoaded", function () {
     var hello = document.getElementById("chatbotHello");
