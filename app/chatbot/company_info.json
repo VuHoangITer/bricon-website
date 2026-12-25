@@ -5,7 +5,7 @@
   "company_intro": "Lời đầu, Công Ty TNHH BRICON Việt Nam xin gửi đến Quý khách hàng và đối tác lời chúc sức khỏe, thành công và thịnh vượng. Chúng tôi xin cảm ơn Quý khách hàng đã tín nhiệm, tin dùng và đồng hành cùng sự phát triển của Công ty trong thời gian qua. BRICON chuyên sản xuất và phân phối Keo xây dựng: Keo dán gạch, Keo chà ron, Xi măng chống thấm, vữa khô trộn sẵn, vữa xây tô,... và Chống thấm (hiện tại các dòng xi măng chống thấm, vữa xây tô đang tạm ngừng kinh doanh). Với diện tích sản xuất và kho chứa hơn 10.000m², phân bổ ở 5 chi nhánh và 1 nhà máy, chúng tôi cung ứng giải pháp thương mại giá sỉ cho Đại lý, Nhà phân phối, Chủ đầu tư và Thầu xây dựng, đáp ứng nhu cầu các công trình lớn trong và ngoài nước. Hệ thống KCS bài bản với phòng thí nghiệm độc lập cùng đội ngũ kỹ sư giàu kinh nghiệm, chủ động công nghệ và đảm bảo chất lượng. Hệ thống phân phối với hơn 7.820 khách hàng toàn quốc, kết hợp mạng lưới vận chuyển và thương mại điện tử, BRICON luôn đặt chất lượng sản phẩm và sự hài lòng của khách hàng làm tôn chỉ hành động, theo tiêu chí “Số 1 là chất lượng.”",
   "contact": {
     "phone": "0901.180.094",
-    "hotline": "0901.1800.04",
+    "hotline": "0901.180.094",
     "email": "info@bricon.vn",
     "address": "171 Đường An Phú Đông 03, Phường An Phú Đông, Quận 12, TP.HCM",
     "website": "https://www.bricon.vn",
@@ -26,7 +26,7 @@
       },
       {
         "name": "Nhà máy sản xuất",
-        "address": "Thửa đất số 544, Ấp Kiến An, Xã An Lập, Huyện Dầu Tiếng, Tỉnh Bình Dương"
+        "address": "Số 4A, Tổ 15, Khu Phố Tân Lập, Phường Phước Tân, Tỉnh Đồng Nai"
       }
     ]
   },
@@ -147,7 +147,7 @@
       ],
       "packaging": "1kg/túi, 1 thùng 20 túi (thay đổi từ 24 túi/thùng kể từ tháng 01/2026)",
       "technical_specs": {
-        "Định mức sử dụng": "≈ 1kg/5m²",
+        "Định mức sử dụng": "Tùy khổ gạch và độ rộng khe ron, xem số liệu đã xác nhận",
         "Khối lượng riêng": "≈ 0.9–1.1g/cm³",
         "Thời gian trộn & sử dụng": "30 phút",
         "Độ rộng của ron": "1–6mm",
@@ -179,7 +179,7 @@
       ],
       "packaging": "1kg/túi, 1 thùng 24 túi",
       "technical_specs": {
-        "Định mức sử dụng": "≈ 1kg/5m²",
+        "Định mức sử dụng": "Tùy khổ gạch và độ rộng khe ron, xem số liệu đã xác nhận",
         "Khối lượng riêng": "≈ 0.9–1.1g/cm³",
         "Thời gian trộn & sử dụng": "30 phút",
         "Độ rộng của ron": "1–6mm",
@@ -269,7 +269,7 @@
       ],
       "packaging": "1kg/hộp, 1 thùng 30 hộp",
       "technical_specs": {
-        "Định mức sử dụng": "≈ 1kg/5m²",
+        "Định mức sử dụng": "Tùy khổ gạch và độ rộng khe ron, xem số liệu đã xác nhận",
         "Khối lượng riêng": "≈ 0.9–1.1g/cm³",
         "Thời gian trộn & sử dụng": "30 phút",
         "Độ rộng của ron": "1–6mm",
@@ -354,14 +354,17 @@
       "standards": "TCVN 12692:2020"
     }
   ],
+  "confirmed_facts": [
+    "Keo dán gạch: khoảng 5 kg/m², tùy nền, độ dày lớp keo và tay nghề thợ. Bao 25 kg dán được khoảng 5 m². Gạch khổ lớn phải trét thêm keo ở mặt sau viên gạch.",
+    "Keo chà ron bột: định mức tùy khổ gạch, độ rộng và độ sâu khe, KHÔNG nói chung 1 kg cho 5 m². Với gạch dày 5 mm: gạch 30x30 cm: khe 2 mm khoảng 0,13 kg/m², khe 3 mm khoảng 0,20 kg/m², khe 5 mm khoảng 0,33 kg/m²; gạch 30x60 cm: khe 2 mm khoảng 0,10 kg/m², khe 3 mm khoảng 0,15 kg/m², khe 5 mm khoảng 0,25 kg/m²; gạch 60x60 cm: khe 2 mm khoảng 0,07 kg/m², khe 3 mm khoảng 0,10 kg/m², khe 5 mm khoảng 0,17 kg/m²; gạch 60x120 cm: khe 2 mm khoảng 0,05 kg/m², khe 3 mm khoảng 0,07 kg/m², khe 5 mm khoảng 0,12 kg/m². Khổ gạch khác thì mời khách gọi hotline để tính chính xác.",
+    "Chống thấm 106 và 102: 1 kg (chưa tính nước) quét được khoảng 5 m² cho 2 lớp.",
+    "Sau khi lát gạch: chờ tối thiểu 24 giờ mới chà ron bột, 48 giờ mới bơm keo chà ron Epoxy.",
+    "Keo cấy sắt thép 2 thành phần: thông số kỹ thuật đang ghi trên trang sản phẩm là của keo chà ron Epoxy, chưa đúng. Không đưa thông số, định mức cho khách; chỉ nói công dụng cố định thép chờ, bu lông neo vào bê tông và mời khách gọi hotline."
+  ],
   "faq": [
     {
       "question": "BRICON có giao hàng toàn quốc không?",
       "answer": "Dạ có ạ. BRICON giao hàng toàn quốc qua các đơn vị vận chuyển uy tín hoặc xe công ty tùy khu vực. Thời gian giao nội thành TP.HCM khoảng 24 giờ, các tỉnh từ 2–5 ngày."
-    },
-    {
-      "question": "Có thể đổi trả hàng không?",
-      "answer": "Có ạ. Công ty hỗ trợ thu lại 80% giá bán nếu hàng đạt đủ 3 điều kiện: còn nguyên vẹn, còn hạn sử dụng trên 90 ngày và xuất kho dưới 7 ngày. Ngoài ra, khách hàng chịu phí vận chuyển thực tế khi trả hàng."
     },
     {
       "question": "Keo dán gạch BRICON có dùng được cho gạch 80x80 không?",
@@ -369,7 +372,7 @@
     },
     {
       "question": "Keo chà ron BRICON có bao nhiêu màu?",
-      "answer": "Hiện tại BRICON có 2 màu cơ bản là xám và trắng, phù hợp với hầu hết các loại gạch nội – ngoại thất. Nếu cần màu đặc biệt, công ty có thể pha theo yêu cầu đơn hàng."
+      "answer": "Dạ BRICON có sẵn bảng 30 màu, anh/chị xem tại https://bricon.vn/bang-mau. Nếu cần màu đặc biệt, công ty có thể pha theo yêu cầu đơn hàng."
     },
     {
       "question": "Sản phẩm chống thấm BRICON có dùng được cho hồ bơi không?",

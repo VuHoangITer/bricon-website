@@ -582,7 +582,12 @@ class ChatbotWidget {
 
     const contentDiv = document.createElement("div");
     contentDiv.className = "chatbot-message-content";
-    contentDiv.innerHTML = this.escapeHtml(text).replace(/\n/g, "<br>");
+    contentDiv.innerHTML = this.escapeHtml(text)
+      .replace(
+        /https:\/\/(?:www\.)?bricon\.vn(?:\/[\w\-\/?=%]*)?/g,
+        (url) => `<a href="${url}" target="_blank" rel="noopener" style="word-break:break-word">${url}</a>`
+      )
+      .replace(/\n/g, "<br>");
 
     messageDiv.appendChild(contentDiv);
     this.messagesContainer.appendChild(messageDiv);
