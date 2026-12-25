@@ -10,6 +10,53 @@
   />
 </button>
 
+<style>
+  /* Thẻ có ảnh khi bot gửi link */
+  .chatbot-link-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 85%;
+    padding: 8px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    color: #222;
+    text-decoration: none;
+    transition: border-color 0.2s ease;
+  }
+  .chatbot-link-card:hover,
+  .chatbot-link-card:focus-visible {
+    border-color: #ffc107;
+    color: #222;
+  }
+  .chatbot-link-card img {
+    flex: 0 0 64px;
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    background: #f7f7f7;
+    border-radius: 8px;
+  }
+  .chatbot-link-card span {
+    min-width: 0;
+  }
+  .chatbot-link-card small {
+    display: block;
+    font-size: 11px;
+    color: #777;
+  }
+  .chatbot-link-card strong {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+</style>
+
 <!-- Cửa sổ Chat -->
 <div class="chatbot-widget" id="chatbotWidget">
   <!-- Header -->

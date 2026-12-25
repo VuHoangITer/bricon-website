@@ -13,11 +13,12 @@ import re
 import time
 import unicodedata
 from collections import Counter
+from urllib.parse import urlsplit
 
 from flask import current_app
 from sqlalchemy.orm import joinedload
 
-from app.seo import site_url
+from app.seo import absolute_url, site_url
 
 CACHE_SECONDS = 120
 CHUNK_CHARS = 1200      # độ dài mỗi đoạn nội dung
@@ -131,6 +132,13 @@ def _build():
     from app.models.product import Category, Product
 
     pages, overview = [], []   # pages: (loại, tên, link, nội dung)
+    cards = {}                 # đường dẫn trang -> thẻ có ảnh hiện dưới tin nhắn của bot
+    resize = current_app.jinja_env.filters['cld']
+
+    def add_card(kind, title, url, image):
+        if image:
+            cards[urlsplit(url).path] = {'kind': kind, 'title': title, 'url': url,
+                                         'image': absolute_url(resize(image, 200))}
 
     if is_feature_enabled('products'):
         lines = []
@@ -142,10 +150,12 @@ def _build():
             price = f'{p.price:,.0f} đ'.replace(',', '.') if p.price and p.price > 0 else 'Liên hệ'
             lines.append(f'- {p.name} | Loại: {category} | Giá: {price} | {url}')
             body = [f'Loại: {category}', f'Giá: {price}', _plain(p.description), *_tech_lines(p.technical_info)]
+            add_card('Sản phẩm', p.name, url, p.image)
             pages.append(('Sản phẩm', p.name, url, '\n'.join(filter(None, body))))
         overview.append((f'SẢN PHẨM ĐANG BÁN ({len(products)})', lines))
 
         for c in Category.query.filter_by(is_active=True).order_by(Category.id):
+            add_card('Danh mục', c.name, site_url('main.products', category_slug=c.slug), c.image)
             if c.description:
                 pages.append(('Danh mục', c.name, site_url('main.products', category_slug=c.slug),
                               _plain(c.description)))
@@ -158,6 +168,7 @@ def _build():
             day = b.created_at_vn.strftime('%d/%m/%Y') if b.created_at else ''
             if len(lines) < MAX_BLOGS_IN_OVERVIEW:
                 lines.append(f'- {b.title} ({day}) | {url}')
+            add_card('Bài viết', b.title, url, b.image)
             pages.append(('Bài viết', b.title, url, f'{_plain(b.excerpt)}\n{_plain(b.content)}'.strip()))
         overview.append((f'TIN TỨC, KIẾN THỨC ({len(blogs)} bài, mới nhất trước)', lines))
 
@@ -170,6 +181,7 @@ def _build():
                 ('Khách hàng', p.client), ('Địa điểm', p.location), ('Năm', p.year), ('Loại dự án', p.project_type),
                 ('Diện tích', p.area), ('Sản phẩm đã dùng', p.products_used)) if value]
             lines.append(f'- {p.title}' + (f' ({p.location})' if p.location else ''))
+            add_card('Dự án', p.title, url, p.image)
             pages.append(('Dự án', p.title, url,
                           '\n'.join(filter(None, [*facts, _plain(p.description), _plain(p.content)]))))
         overview.append((f'DỰ ÁN ĐÃ LÀM ({len(projects)}) | {site_url("main.projects")}', lines))
@@ -234,6 +246,7 @@ def _build():
         'overview': '\n\n'.join(f'## {title}\n' + '\n'.join(lines) for title, lines in overview if lines),
         'pages': _index(chunks),
         'distributors': _index(places),
+        'cards': cards,
         'has_products': any(kind == 'Sản phẩm' for kind, *_ in pages),
         'has_return_policy': 'doi-tra' in policies,
     }
@@ -280,6 +293,16 @@ def get_knowledge():
             data = _cache['data']
         _cache.update(at=time.monotonic(), root=root, data=data)
     return _cache['data']
+
+
+def link_cards(knowledge, reply):
+    """Thẻ có ảnh cho các link bricon.vn trong câu trả lời, theo thứ tự xuất hiện, tối đa 3 thẻ"""
+    found = []
+    for path in re.findall(r'https?://(?:www\.)?bricon\.vn(/[\w\-/]*)', reply):
+        card = knowledge['cards'].get(path.rstrip('/'))
+        if card and card not in found:
+            found.append(card)
+    return found[:3]
 
 
 def search(knowledge, question, previous_question=''):

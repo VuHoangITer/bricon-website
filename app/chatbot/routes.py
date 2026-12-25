@@ -1,6 +1,6 @@
 from flask import request, jsonify, session, current_app
 from . import chatbot_bp
-from .knowledge import get_knowledge, search
+from .knowledge import get_knowledge, link_cards, search
 from datetime import datetime
 import json
 import os
@@ -374,6 +374,7 @@ def send_message():
 
         return jsonify({
             'response': bot_reply,
+            'cards': link_cards(knowledge, bot_reply) if knowledge else [],
             'mode': 'full',  # Luôn là full
             'remaining_requests': remaining,
             'timestamp': datetime.now().isoformat()

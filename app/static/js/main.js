@@ -549,6 +549,7 @@ class ChatbotWidget {
 
       if (response.ok) {
         this.addMessage(data.response, "bot");
+        this.addLinkCards(data.cards);
 
         if (data.remaining_requests !== undefined) {
           this.remainingRequests = data.remaining_requests;
@@ -585,12 +586,42 @@ class ChatbotWidget {
     contentDiv.innerHTML = this.escapeHtml(text)
       .replace(
         /https:\/\/(?:www\.)?bricon\.vn(?:\/[\w\-\/?=%]*)?/g,
-        (url) => `<a href="${url}" target="_blank" rel="noopener" style="word-break:break-word">${url}</a>`
+        (url) => `<a href="${url}" target="_blank" rel="noopener" style="word-break:break-word">${url.length > 45 ? url.slice(8, 48) + "…" : url}</a>`
       )
       .replace(/\n/g, "<br>");
 
     messageDiv.appendChild(contentDiv);
     this.messagesContainer.appendChild(messageDiv);
+    this.scrollToBottom();
+  }
+
+  // Thẻ có ảnh cho sản phẩm, bài viết, dự án mà bot vừa gửi link
+  addLinkCards(cards) {
+    (cards || []).forEach((card) => {
+      const link = document.createElement("a");
+      link.className = "chatbot-link-card";
+      link.href = card.url;
+      link.target = "_blank";
+      link.rel = "noopener";
+
+      const image = document.createElement("img");
+      image.src = card.image;
+      image.alt = "";
+      image.onerror = () => image.remove();
+
+      const text = document.createElement("span");
+      const kind = document.createElement("small");
+      kind.textContent = card.kind;
+      const title = document.createElement("strong");
+      title.textContent = card.title;
+      text.append(kind, title);
+
+      link.append(image, text);
+      const row = document.createElement("div");
+      row.className = "chatbot-message bot";
+      row.appendChild(link);
+      this.messagesContainer.appendChild(row);
+    });
     this.scrollToBottom();
   }
 
