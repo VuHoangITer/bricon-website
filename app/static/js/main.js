@@ -482,11 +482,53 @@ class ChatbotWidget {
     // ❌ XÓA AUTO-FOCUS - KHÔNG CÒN TỰ ĐỘNG MỞ BÀN PHÍM
     // Không dùng transitionend để focus nữa
 
+    this.restoreChat();
+
     console.log("Chatbot initialized successfully");
+  }
+
+  // Giữ đoạn chat khi khách chuyển trang hoặc mở link sang tab mới, tự xóa sau 2 giờ không chat
+  readSaved() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("briconChat"));
+      if (saved && Date.now() - saved.at < 2 * 60 * 60 * 1000) return saved;
+    } catch (error) {
+      // trình duyệt chặn lưu trữ: chat vẫn chạy, chỉ không giữ được khi chuyển trang
+    }
+    return { items: [], open: false, at: 0 };
+  }
+
+  writeSaved(change) {
+    if (this.isRestoring) return;
+    try {
+      const saved = Object.assign(this.readSaved(), change, { at: Date.now() });
+      saved.items = saved.items.slice(-40);
+      localStorage.setItem("briconChat", JSON.stringify(saved));
+    } catch (error) {
+      // như trên
+    }
+  }
+
+  saveItem(item) {
+    this.writeSaved({ items: this.readSaved().items.concat(item) });
+  }
+
+  restoreChat() {
+    const saved = this.readSaved();
+    this.isRestoring = true;
+    saved.items.forEach((item) =>
+      item.cards
+        ? this.addLinkCards(item.cards)
+        : this.addMessage(item.text, item.sender)
+    );
+    // Trên điện thoại khung chat che cả màn hình nên không tự mở lại
+    if (saved.open && !this.isMobile()) this.toggleChat();
+    this.isRestoring = false;
   }
 
   toggleChat() {
     this.isOpen = !this.isOpen;
+    this.writeSaved({ open: this.isOpen });
     this.chatWidget.classList.toggle("active");
 
     // ✅ THÊM/XÓA CLASS VÀO BODY
@@ -578,6 +620,7 @@ class ChatbotWidget {
   }
 
   addMessage(text, sender) {
+    this.saveItem({ text, sender });
     const messageDiv = document.createElement("div");
     messageDiv.className = `chatbot-message ${sender}`;
 
@@ -597,7 +640,9 @@ class ChatbotWidget {
 
   // Thẻ có ảnh cho sản phẩm, bài viết, dự án mà bot vừa gửi link
   addLinkCards(cards) {
-    (cards || []).forEach((card) => {
+    if (!cards || !cards.length) return;
+    this.saveItem({ cards });
+    cards.forEach((card) => {
       const link = document.createElement("a");
       link.className = "chatbot-link-card";
       link.href = card.url;
@@ -691,6 +736,7 @@ class ChatbotWidget {
           }
         });
 
+        this.writeSaved({ items: [] });
         this.remainingRequests = 20;
         this.updateRequestCount();
         this.addMessage(

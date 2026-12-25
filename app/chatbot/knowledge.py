@@ -24,6 +24,8 @@ CACHE_SECONDS = 120
 CHUNK_CHARS = 1200      # độ dài mỗi đoạn nội dung
 MAX_CONTEXT_CHARS = 9000  # tổng nội dung chi tiết gửi kèm một câu hỏi
 MAX_CHUNKS_PER_PAGE = 3
+MAX_PRODUCTS = 5         # số trang sản phẩm được xếp trước bài viết
+MAX_PRODUCT_CHARS = 5000
 MAX_BLOGS_IN_OVERVIEW = 80
 
 _cache = {'at': 0.0, 'root': None, 'data': None}
@@ -115,6 +117,15 @@ def _static_page(template):
         return ''
 
 
+def _grout_type(product, details):
+    """Trang sản phẩm không ghi chữ "bột" nên khách hỏi "ron bột" không tra ra; nhận biết theo thành phần"""
+    if not _normalize(product.name).startswith('keo cha ron'):
+        return ''
+    if 'epoxy' in _normalize(product.name):
+        return 'keo chà ron Epoxy 2 thành phần'
+    return 'keo chà ron bột' if 'xi mang' in _normalize(details) else ''
+
+
 def _phone(value):
     """Số đại lý nhập từ Excel hay bị mất số 0 ở đầu"""
     digits = re.sub(r'\D', '', str(value or ''))
@@ -132,6 +143,7 @@ def _build():
     from app.models.product import Category, Product
 
     pages, overview = [], []   # pages: (loại, tên, link, nội dung)
+    aliases = {}               # link -> cách gọi khác của sản phẩm, dùng khi tra cứu
     cards = {}                 # đường dẫn trang -> thẻ có ảnh hiện dưới tin nhắn của bot
     resize = current_app.jinja_env.filters['cld']
 
@@ -148,8 +160,11 @@ def _build():
             url = site_url('main.product_detail', slug=p.slug)
             category = p.category.name if p.category else 'Khác'
             price = f'{p.price:,.0f} đ'.replace(',', '.') if p.price and p.price > 0 else 'Liên hệ'
+            details = [_plain(p.description), *_tech_lines(p.technical_info)]
+            aliases[url] = _grout_type(p, '\n'.join(details))
+            category += f' ({aliases[url]})' if aliases[url] else ''
             lines.append(f'- {p.name} | Loại: {category} | Giá: {price} | {url}')
-            body = [f'Loại: {category}', f'Giá: {price}', _plain(p.description), *_tech_lines(p.technical_info)]
+            body = [f'Loại: {category}', f'Giá: {price}', *details]
             add_card('Sản phẩm', p.name, url, p.image)
             pages.append(('Sản phẩm', p.name, url, '\n'.join(filter(None, body))))
         overview.append((f'SẢN PHẨM ĐANG BÁN ({len(products)})', lines))
@@ -236,9 +251,9 @@ def _build():
     chunks = []
     for page_id, (kind, title, url, body) in enumerate(pages):
         for piece in _split(body):
-            chunks.append({'page': page_id, 'head': f'[{kind}] {title}\nLink: {url}', 'text': piece,
+            chunks.append({'page': page_id, 'kind': kind, 'head': f'[{kind}] {title}\nLink: {url}', 'text': piece,
                            # tên trang được tính nặng hơn nội dung
-                           'terms': Counter(_terms(title) * 3 + _terms(piece))})
+                           'terms': Counter(_terms(title) * 3 + _terms(aliases.get(url)) * 3 + _terms(piece))})
     places = [{'page': i, 'head': '', 'text': line, 'terms': Counter(_terms(line))}
               for i, (_, line) in enumerate(distributors)]
 
@@ -273,7 +288,7 @@ def _rank(index, weights):
         if score > 0:
             scored.append((score, chunk))
     scored.sort(key=lambda item: item[0], reverse=True)
-    return [chunk for _, chunk in scored]
+    return scored
 
 
 # ==================== HÀM DÙNG BÊN NGOÀI ====================
@@ -296,13 +311,13 @@ def get_knowledge():
 
 
 def link_cards(knowledge, reply):
-    """Thẻ có ảnh cho các link bricon.vn trong câu trả lời, theo thứ tự xuất hiện, tối đa 3 thẻ"""
+    """Thẻ có ảnh cho các link bricon.vn trong câu trả lời, theo thứ tự xuất hiện, tối đa 5 thẻ"""
     found = []
     for path in re.findall(r'https?://(?:www\.)?bricon\.vn(/[\w\-/]*)', reply):
         card = knowledge['cards'].get(path.rstrip('/'))
         if card and card not in found:
             found.append(card)
-    return found[:3]
+    return found[:5]
 
 
 def search(knowledge, question, previous_question=''):
@@ -314,12 +329,29 @@ def search(knowledge, question, previous_question=''):
     if ASK_PLACE.search(_normalize(question)) or ASK_PLACE.search(_normalize(previous_question)):
         found = _rank(knowledge['distributors'], weights)[:10]
         if found:
+            found = [chunk for _, chunk in found]
             text = '[Đại lý] Tên | Địa chỉ | Điện thoại (chỉ giới thiệu đại lý đúng khu vực khách hỏi; không có thì nói chưa có, khách chưa nói khu vực thì hỏi lại)\n' + '\n'.join(c['text'] for c in found)
             parts.append(text)
             used += len(text)
 
-    for chunk in _rank(knowledge['pages'], weights):
-        if per_page[chunk['page']] >= MAX_CHUNKS_PER_PAGE:
+    ranked = _rank(knowledge['pages'], weights)
+
+    # Trang sản phẩm đi trước: bài viết dài và nhiều nên hay chiếm hết chỗ, làm bot chỉ nói về
+    # loại có nhiều bài. Mỗi sản phẩm đủ liên quan được một đoạn.
+    chosen = set()
+    for score, chunk in ranked:
+        if chunk['kind'] != 'Sản phẩm' or per_page[chunk['page']] or score < ranked[0][0] * 0.35:
+            continue
+        text = f"{chunk['head']}\n{chunk['text']}"
+        if len(chosen) >= MAX_PRODUCTS or sum(map(len, parts)) + len(text) > used + MAX_PRODUCT_CHARS:
+            break
+        per_page[chunk['page']] += 1
+        chosen.add(id(chunk))
+        parts.append(text)
+    used = sum(map(len, parts))
+
+    for _, chunk in ranked:
+        if id(chunk) in chosen or per_page[chunk['page']] >= MAX_CHUNKS_PER_PAGE:
             continue
         text = f"{chunk['head']}\n{chunk['text']}"
         if used + len(text) > MAX_CONTEXT_CHARS:
