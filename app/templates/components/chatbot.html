@@ -1,16 +1,143 @@
 <!-- ================= CHATBOT BRICON VIỆT NAM ================= -->
+{# Vẽ lại static/img/chatbot_logo.png bằng SVG để mắt và đầu cử động được.
+   Nếu admin tải logo chatbot riêng thì dùng ảnh đó. #}
+{% set bot_logo = get_setting('logo_chatbot_url', '') %}
+{% macro bot_face() %}
+{% if bot_logo and 'chatbot_logo.png' not in bot_logo %}
+<img src="{{ bot_logo }}" alt="" />
+{% else %}
+<svg class="bot-face" viewBox="0 0 972 972" aria-hidden="true" focusable="false">
+  <circle cx="488" cy="480" r="405" fill="#f8c24a" />
+  <g class="bot-head">
+    <g fill="#fff">
+      <circle cx="488" cy="225" r="29" />
+      <path d="M478 248h20l3 42h-26z" />
+      <path d="M488 285c22 0 47 3 60 17 92 10 132 43 157 106 27 7 39 37 39 72s-12 65-39 73c-15 57-40 75-70 89l-190 69q-11 3-11-9v-34q0-9-9-10c-85-8-135-43-154-107-28-6-40-36-40-71s12-65 40-72c19-68 69-98 157-106 13-14 38-17 60-17z" />
+    </g>
+    <path d="M488 354c132 0 170 16 170 126s-38 126-170 126-171-16-171-126 39-126 171-126z" fill="#f8c24a" />
+    <rect class="bot-eye" x="391" y="446" width="44" height="69" rx="22" fill="#fff" />
+    <rect class="bot-eye bot-eye-wink" x="541" y="446" width="44" height="69" rx="22" fill="#fff" />
+  </g>
+</svg>
+{% endif %}
+{% endmacro %}
+
+<!-- Lời chào cạnh nút bot, tự hiện rồi tự ẩn -->
+<div class="chatbot-hello" id="chatbotHello" role="status" hidden>
+  <button type="button" class="chatbot-hello-text" id="chatbotHelloOpen">
+    Chào anh/chị 👋 Cần trợ giúp gì cứ hỏi em nhé!
+  </button>
+  <button type="button" class="chatbot-hello-close" id="chatbotHelloClose" aria-label="Ẩn lời chào">×</button>
+</div>
+
 <button
   class="chatbot-button"
   id="chatbotButton"
   aria-label="Mở trò chuyện"
 >
-  <img
-    src="{{ get_setting('logo_chatbot_url', url_for('static', filename='img/chatbot_logo.png')) }}"
-    alt="Chatbot AI"
-  />
+  {{ bot_face() }}
 </button>
 
 <style>
+  /* Con bot: chớp mắt, nháy mắt, lắc lư; chỉ cử động bên trong khung tròn */
+  .bot-face {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .bot-head {
+    transform-origin: 488px 520px;
+    animation: bot-sway 6s ease-in-out infinite;
+  }
+  .bot-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: bot-blink 6s infinite;
+  }
+  .bot-eye-wink {
+    animation-name: bot-blink-wink;
+  }
+  @keyframes bot-sway {
+    0%, 50%, 100% { transform: rotate(0); }
+    58%, 74% { transform: rotate(-9deg); }
+    66%, 82% { transform: rotate(9deg); }
+    90% { transform: rotate(0); }
+  }
+  @keyframes bot-blink {
+    0%, 20%, 24%, 100% { transform: scaleY(1); }
+    22% { transform: scaleY(0.18); }
+  }
+  @keyframes bot-blink-wink {
+    0%, 20%, 24%, 38%, 48%, 100% { transform: scaleY(1); }
+    22%, 41%, 45% { transform: scaleY(0.18); }
+  }
+  .chatbot-avatar {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+  }
+  .chatbot-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Lời chào */
+  .chatbot-hello {
+    position: fixed;
+    left: 88px;
+    bottom: 27px;
+    z-index: 9998;
+    display: flex;
+    align-items: center;
+    max-width: 250px;
+    background: #fff;
+    border: 1px solid #f1d58a;
+    border-radius: 14px 14px 14px 4px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  .chatbot-hello[hidden],
+  body.chatbot-open .chatbot-hello {
+    display: none;
+  }
+  .chatbot-hello.show {
+    opacity: 1;
+    transform: none;
+  }
+  .chatbot-hello button {
+    border: 0;
+    background: none;
+    color: #222;
+  }
+  .chatbot-hello-text {
+    padding: 10px 0 10px 14px;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: left;
+  }
+  .chatbot-hello-close {
+    flex: 0 0 34px;
+    align-self: stretch;
+    font-size: 18px;
+    line-height: 1;
+  }
+  @media (max-width: 768px) {
+    .chatbot-hello {
+      left: 76px;
+      bottom: 90px;
+      max-width: 230px;
+    }
+  }
+  @media print {
+    .chatbot-hello { display: none; }
+  }
+
   /* Thẻ có ảnh khi bot gửi link */
   .chatbot-link-card {
     display: flex;
@@ -62,9 +189,9 @@
   <!-- Header -->
   <div class="chatbot-header bg-warning text-dark">
     <div class="chatbot-header-info">
-      <div class="chatbot-avatar fw-bold text-dark">B</div>
+      <div class="chatbot-avatar">{{ bot_face() }}</div>
       <div>
-        <h3 class="m-0 fw-bold">AI BOT</h3>
+        <h3 class="m-0 fw-bold">Bricon AI Bot</h3>
         <span class="chatbot-status">
           <span class="chatbot-status-dot bg-success"></span>
           Đang hoạt động
@@ -85,7 +212,7 @@
     <!-- Tin nhắn chào -->
     <div class="chatbot-message bot">
       <div class="chatbot-message-content">
-        👋 Xin chào! Tôi là <strong>Trợ lý ảo của {{ get_setting('website_name', '') }}</strong>.
+        👋 Xin chào! Tôi là <strong>Bricon AI Bot</strong>, trợ lý ảo của {{ get_setting('website_name', 'BRICON') }}.
         <br />
         Tôi có thể hỗ trợ bạn về:
         <ul class="mt-2 mb-2">
@@ -134,3 +261,35 @@
   </div>
 
 </div>
+
+<script>
+  // Lời chào: hiện sau 2 giây, tự ẩn sau 6 giây, mỗi lượt vào web chỉ chào một lần
+  document.addEventListener("DOMContentLoaded", function () {
+    var hello = document.getElementById("chatbotHello");
+    try {
+      if (sessionStorage.getItem("briconHello")) return;
+    } catch (error) {
+      return; // không nhớ được đã chào hay chưa thì không chào, tránh làm phiền ở mọi trang
+    }
+
+    function hide() {
+      hello.classList.remove("show");
+      setTimeout(function () { hello.hidden = true; }, 300);
+    }
+
+    document.getElementById("chatbotHelloClose").addEventListener("click", hide);
+    document.getElementById("chatbotHelloOpen").addEventListener("click", function () {
+      hide();
+      document.getElementById("chatbotButton").click();
+    });
+
+    setTimeout(function () {
+      if (document.body.classList.contains("chatbot-open")) return;
+      sessionStorage.setItem("briconHello", "1");
+      hello.hidden = false;
+      hello.offsetWidth; // để trình duyệt chạy hiệu ứng hiện ra
+      hello.classList.add("show");
+      setTimeout(hide, 6000);
+    }, 2000);
+  });
+</script>

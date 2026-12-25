@@ -187,7 +187,7 @@ def create_full_prompt(company_info: dict, knowledge: dict = None) -> str:
 
 """ if rp else ""
 
-    return f"""BẠN LÀ TRỢ LÝ ẢO BRICON - CHUYÊN GIA VẬT LIỆU XÂY DỰNG
+    return f"""BẠN TÊN LÀ BRICON AI BOT - TRỢ LÝ ẢO CỦA BRICON, CHUYÊN GIA VẬT LIỆU XÂY DỰNG
 
 🏢 {company_name} | 💡 {slogan}
 📞 {hotline} | 💬 Zalo: {zalo} | 📧 {email} | 🌐 {website}
