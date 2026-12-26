@@ -162,7 +162,6 @@ def create_app(config_class=Config):
         from app.models.settings import get_setting
         from app.models.product import Category
         from app.models.features import get_feature_context
-        from app.models.wizard import get_default_wizard  # ⭐ THÊM IMPORT WIZARD
         from datetime import datetime
 
         cached_categories = cache_manager.get('categories_active')
@@ -182,7 +181,6 @@ def create_app(config_class=Config):
             'logo_url': get_setting('logo_url', '/static/img/logo.png'),
             'hotline': get_setting('hotline', '0901.180.094'),
             'contact_email': get_setting('contact_email', 'info@bricon.vn'),
-            'get_default_wizard': get_default_wizard,
             **feature_context
         }
 

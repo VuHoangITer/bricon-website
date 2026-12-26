@@ -65,6 +65,12 @@ class Product(db.Model):
     def __repr__(self):
         return f'<Product {self.name}>'
 
+    @property
+    def specs(self):
+        """Thông số cho khách xem, bỏ dòng tags cũ của quiz chọn sản phẩm"""
+        info = self.technical_info if isinstance(self.technical_info, dict) else {}
+        return {key: value for key, value in info.items() if key.strip().lower() != 'tags'}
+
     def get_media_seo_info(self):
         """Lấy thông tin SEO từ Media Library"""
         if not self.image:

@@ -1,8 +1,10 @@
-# File: app/models/wizard.py
+"""
+Quiz "Tìm sản phẩm phù hợp" đã bỏ khỏi website và admin.
+Giữ khai báo bảng để dữ liệu cũ còn nguyên và flask db migrate không tự xóa bảng.
+"""
 
 from app import db
 from datetime import datetime
-from sqlalchemy import event
 
 
 # ==================== WIZARD MODEL ====================
@@ -118,77 +120,3 @@ class WizardResult(db.Model):
 
     def __repr__(self):
         return f'<WizardResult {self.id} - Wizard {self.wizard_id}>'
-
-
-# ==================== AUTO CLEAR CACHE EVENTS ====================
-
-@event.listens_for(Wizard, 'after_insert')
-@event.listens_for(Wizard, 'after_update')
-@event.listens_for(Wizard, 'after_delete')
-def clear_wizard_cache(mapper, connection, target):
-    from app import cache_manager
-    cache_manager.clear('wizards')
-
-
-@event.listens_for(WizardStep, 'after_insert')
-@event.listens_for(WizardStep, 'after_update')
-@event.listens_for(WizardStep, 'after_delete')
-def clear_wizard_step_cache(mapper, connection, target):
-    from app import cache_manager
-    cache_manager.clear('wizards')
-    cache_manager.clear(f'wizard_{target.wizard_id}')
-
-
-@event.listens_for(WizardOption, 'after_insert')
-@event.listens_for(WizardOption, 'after_update')
-@event.listens_for(WizardOption, 'after_delete')
-def clear_wizard_option_cache(mapper, connection, target):
-    from app import cache_manager
-    cache_manager.clear('wizards')
-    step = WizardStep.query.get(target.step_id)
-    if step:
-        cache_manager.clear(f'wizard_{step.wizard_id}')
-
-
-# ==================== HELPER FUNCTIONS ====================
-
-def get_active_wizards():
-    """Lấy tất cả wizards đang active"""
-    from app import cache_manager
-    cached = cache_manager.get('wizards_active')
-    if cached is not None:
-        return cached
-
-    wizards = Wizard.query.filter_by(is_active=True).all()
-    cache_manager.set('wizards_active', wizards)
-    return wizards
-
-
-def get_default_wizard():
-    """Lấy wizard mặc định"""
-    from app import cache_manager
-    cached = cache_manager.get('wizard_default')
-    if cached is not None:
-        return cached
-
-    wizard = Wizard.query.filter_by(is_active=True, is_default=True).first()
-    cache_manager.set('wizard_default', wizard)
-    return wizard
-
-
-def get_wizard_with_steps(wizard_id):
-    """Lấy wizard kèm theo tất cả steps và options"""
-    from app import cache_manager
-    cache_key = f'wizard_full_{wizard_id}'
-    cached = cache_manager.get(cache_key)
-    if cached is not None:
-        return cached
-
-    wizard = Wizard.query.get(wizard_id)
-    if wizard:
-        # Force load relationships
-        _ = wizard.steps.all()
-        for step in wizard.steps:
-            _ = step.options.all()
-        cache_manager.set(cache_key, wizard)
-    return wizard

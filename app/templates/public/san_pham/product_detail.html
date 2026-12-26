@@ -276,7 +276,7 @@
 
           <div class="tab-pane fade" id="specs">
             <div class="bg-white p-4">
-              {% if product.technical_info %}
+              {% if product.specs %}
               <h5 class="fw-bold text-dark mb-3 pb-2 border-bottom border-warning">
                 <i class="bi bi-info-circle text-warning me-2"></i>Thông tin cơ bản
               </h5>
@@ -315,7 +315,7 @@
                     </tr>
                   </thead>
                   <tbody>
-                    {% for key, value in product.technical_info.items() %}
+                    {% for key, value in product.specs.items() %}
                     <tr>
                       <td class="fw-semibold text-dark">
                         {{ key }}

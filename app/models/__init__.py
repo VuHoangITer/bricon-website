@@ -16,10 +16,7 @@ from app.models.wizard import (
     Wizard,
     WizardStep,
     WizardOption,
-    WizardResult,
-    get_active_wizards,
-    get_default_wizard,
-    get_wizard_with_steps
+    WizardResult
 )
 
 # Import Feature Flags
@@ -57,7 +54,6 @@ __all__ = [
     'Popup',
     #  Wizard
     'Wizard', 'WizardStep', 'WizardOption', 'WizardResult',
-    'get_active_wizards', 'get_default_wizard', 'get_wizard_with_steps',
     # Feature Flags
     'AVAILABLE_FEATURES',
     'is_feature_enabled',
