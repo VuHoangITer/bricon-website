@@ -8,7 +8,7 @@
   var work = bot && bot.querySelector(".bot-work");
   if (!work || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  var ACTS = ["juggling", "act-tile", "act-grout", "act-water"];
+  var ACTS = ["act-juggle", "act-tile", "act-grout", "act-water"];
   var FLOOR = 800;
   var TOP = 90;
   var COLS = [522, 768];
@@ -22,29 +22,41 @@
   function move(el, x, y, more) { el.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")" + (more || "")); }
   function grow(el, x, y, sx, sy) { move(el, x, y, " scale(" + sx.toFixed(3) + " " + sy.toFixed(3) + ") translate(" + -x + " " + -y + ")"); }
 
+  function line(el) { el.setAttribute("d", "M" + [].slice.call(arguments, 1).map(Math.round).join(" ")); }
+
   // Tay hoặc chân hai đốt, gập ở khuỷu hoặc gối
   function limb(el, x1, y1, x2, y2, len, side) {
     var dx = x2 - x1, dy = y2 - y1;
     var d = Math.sqrt(dx * dx + dy * dy) || 1;
     var h = Math.sqrt(Math.max(0, len * len - d * d / 4)) * side;
     var ex = (x1 + x2) / 2 - dy / d * h, ey = (y1 + y2) / 2 + dx / d * h;
-    el.setAttribute("d", "M" + [x1, y1, ex, ey, x2, y2].map(Math.round).join(" "));
+    if (el) line(el, x1, y1, ex, ey, x2, y2);
+    return { x: ex, y: ey };
   }
 
   // Tay co ngắn lại khi với gần, khuỷu luôn trĩu xuống dưới
   function arm(el, x1, y1, x2, y2) {
     var d = Math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
-    limb(el, x1, y1, x2, y2, Math.max(75, Math.min(215, d * 0.6)), clamp((x2 - x1) / 60, -1, 1));
+    var e = limb(null, x1, y1, x2, y2, Math.max(75, Math.min(215, d * 0.6)), clamp((x2 - x1) / 60, -1, 1));
+    var p = el.children;
+    line(p[0], x1, y1, e.x, e.y, x2, y2);
+    line(p[1], x1, y1, e.x, e.y, x2, y2);
+    // Tay áo ngắn, dài 52px tính từ vai, bo đen ở cuối
+    var ux = e.x - x1, uy = e.y - y1, u = Math.sqrt(ux * ux + uy * uy) || 1;
+    ux /= u; uy /= u;
+    line(p[2], x1, y1, x1 + ux * 40, y1 + uy * 40);
+    line(p[3], x1, y1, x1 + ux * 40, y1 + uy * 40);
+    line(p[4], x1 + ux * 44, y1 + uy * 44, x1 + ux * 60, y1 + uy * 60);
   }
 
   var body = part("body"), head = part("head");
   var armR = part("arm-r"), armL = part("arm-l"), handR = part("hand-r"), handL = part("hand-l");
   var legs = [part("leg-l"), part("leg-r")], feet = [part("foot-l"), part("foot-r")];
 
-  // stand: chỗ đứng (bỏ trống thì tự đi theo tay phải); r, l: chỗ hai tay cần tới; cheer 0..1: giơ tay ăn mừng khi xong việc
-  function pose(t, r, l, cheer, stand) {
+  // stand, hipY: chỗ đứng và độ cao hông (bỏ trống thì tự theo tay phải); r, l: chỗ hai tay cần tới; cheer 0..1: giơ tay ăn mừng khi xong việc
+  function pose(t, r, l, cheer, stand, hipY) {
     var x = stand || clamp(r.x - 200, 262, 470);
-    var hip = clamp(mix(625, 725, (r.y - 130) / 600), 625, 725);
+    var hip = hipY || clamp(mix(625, 725, (r.y - 130) / 600), 625, 725);
     hip = mix(hip, 645 - Math.abs(Math.sin(t * 7)) * 22, cheer);
     var neck = hip - 105;
 
@@ -73,6 +85,29 @@
   function grip(x, y, deg, len) {
     var a = deg * Math.PI / 180;
     return { x: x - Math.sin(a) * len, y: y + Math.cos(a) * len };
+  }
+
+  // Tung hứng kiểu xiếc: hai tay ném chéo qua lại cho nhau, mỗi món đi hết một vòng trong 2,4 giây
+  var items = parts("item");
+  function juggleAct(t) {
+    var X = 488, IN = 115, OUT = 205;
+    items.forEach(function (item, i) {
+      var u = (t / 2.4 + i / 3) % 1, from = u < 0.5 ? 1 : -1, v = (u % 0.5) * 2, k;
+      if (v < 0.7) { // đang bay sang tay kia
+        k = v / 0.7;
+        move(item, X + from * mix(IN, -OUT, k), 575 - 4 * 375 * k * (1 - k), " rotate(" + (from * (14 - 28 * k)).toFixed(1) + ")");
+      } else { // nằm trong tay, đưa vào trong để ném trả
+        k = (v - 0.7) / 0.3;
+        move(item, X - from * mix(OUT, IN, k), 575 + Math.sin(k * Math.PI) * 34, " rotate(" + (from * -14) + ")");
+      }
+    });
+    function hand(side, w) {
+      var k = w < 0.55 ? ease(w, 0, 0.55) : (w - 0.55) / 0.45;
+      return w < 0.55
+        ? { x: X + side * mix(IN, OUT, k), y: 625 }
+        : { x: X + side * mix(OUT, IN, k), y: 625 + Math.sin(k * Math.PI) * 34 };
+    }
+    pose(t, hand(1, (t / 0.8) % 1), hand(-1, (t / 0.8 + 0.5) % 1), 0, X, 652 + Math.sin(t / 0.4 * Math.PI) * 8);
   }
 
   var glue = parts("glue"), tiles = parts("tile"), trowel = part("trowel");
@@ -143,7 +178,7 @@
     pose(t, grip(x, y, deg, 210), grip(x, y, deg, 320), ease(t, 6.6, 7));
   }
 
-  var DRAW = { "act-tile": tileAct, "act-grout": groutAct, "act-water": waterAct };
+  var DRAW = { "act-juggle": juggleAct, "act-tile": tileAct, "act-grout": groutAct, "act-water": waterAct };
   var next = 0, playing = false;
   try {
     next = Number(sessionStorage.getItem("briconAct")) || 0; // qua trang khác thì diễn tiếp màn sau
@@ -152,26 +187,24 @@
   function play() {
     if (document.hidden || playing) return;
     var act = ACTS[next % ACTS.length], draw = DRAW[act];
-    var length = draw ? 10000 : 7200;
+    var length = act === "act-juggle" ? 7200 : 10000;
     next = (next + 1) % ACTS.length;
     try {
       sessionStorage.setItem("briconAct", next);
     } catch (error) {}
     playing = true;
 
-    if (draw) {
-      var start = performance.now();
-      draw(0);
-      requestAnimationFrame(function frame(now) {
-        if (!playing) return;
-        draw(clamp((now - start) / 1000, 0, 10));
-        requestAnimationFrame(frame);
-      });
-    }
-    bot.classList.add(act);
+    var start = performance.now();
+    draw(0);
+    requestAnimationFrame(function frame(now) {
+      if (!playing) return;
+      draw(clamp((now - start) / 1000, 0, 10));
+      requestAnimationFrame(frame);
+    });
+    bot.classList.add("acting", act);
     setTimeout(function () { bot.classList.add("act-end"); }, length);
     setTimeout(function () {
-      bot.classList.remove(act, "act-end");
+      bot.classList.remove("acting", act, "act-end");
       playing = false;
     }, length + 600);
   }

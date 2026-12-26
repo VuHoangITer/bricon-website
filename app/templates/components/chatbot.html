@@ -19,18 +19,7 @@
 <svg class="bot-face" viewBox="0 0 972 972" aria-hidden="true" focusable="false">
   <circle cx="488" cy="480" r="405" fill="#f8c24a" />
   {% if juggle %}
-  <g class="bot-juggle">
-    {% for bag in ['bao-dan-gach-do', 'bao-dan-gach-vang', 'chai-epoxy'] %}
-    <g class="bot-bag">
-      <image href="{{ asset_url('img/' ~ bag ~ '.webp') }}" x="-125" y="-125" width="250" height="250" />
-    </g>
-    {% endfor %}
-    <circle class="bot-hand" cx="290" cy="690" r="40" fill="#fff" />
-    <circle class="bot-hand bot-hand-right" cx="686" cy="690" r="40" fill="#fff" />
-  </g>
-  {% endif %}
-  {% if juggle %}
-  {# Ba màn làm thợ, static/js/chatbot-bot.js điều khiển các phần có data-p #}
+  {# Các màn diễn, static/js/chatbot-bot.js điều khiển các phần có data-p #}
   <g class="bot-work">
     <g class="only-tile">
       <path d="M400 0h572v972h-572z" fill="#8d8579" />
@@ -63,14 +52,24 @@
       {% endfor %}
     </g>
     <path d="M0 800h972v172h-972z" fill="#6b5f50" />
-    <g fill="none" stroke="#3f4a55" stroke-width="32" stroke-linecap="round" stroke-linejoin="round">
+    <g class="only-juggle">
+      {% for item in ['bao-dan-gach-do', 'bao-dan-gach-vang', 'chai-epoxy'] %}
+      <image data-p="item" href="{{ asset_url('img/' ~ item ~ '.webp') }}" x="-95" y="-95" width="190" height="190" />
+      {% endfor %}
+    </g>
+    <g fill="none" stroke="#1c1c1c" stroke-width="36" stroke-linecap="round" stroke-linejoin="round">
       <path data-p="leg-l" /><path data-p="leg-r" />
     </g>
     <path data-p="foot-l" d="M-24-14h34q28 4 28 28h-62z" fill="#1c1c1c" />
     <path data-p="foot-r" d="M-24-14h34q28 4 28 28h-62z" fill="#1c1c1c" />
     <g data-p="body">
-      <rect x="-54" y="0" width="108" height="116" rx="30" fill="#fff" stroke="#3f4a55" stroke-width="10" />
-      <path d="M-49 52h98v28h-98z" fill="#d3281e" />
+      {# Áo thun Bricon: vàng, cổ và nẹp đen, logo trên ngực, quần đen #}
+      <path d="M-54 26q0-26 26-26h56q26 0 26 26v84h-108z" fill="#ffe500" stroke="#1c1c1c" stroke-width="8" stroke-linejoin="round" />
+      <path d="M-54 98h108v24h-108z" fill="#1c1c1c" />
+      <path d="M-34-4h68l-16 26-18-10-18 10z" fill="#1c1c1c" />
+      <path d="M-7 10h14v40h-14z" fill="#1c1c1c" />
+      <path d="M-46 56h92v28h-92z" fill="#1c1c1c" />
+      <text y="78" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="900" textLength="82" lengthAdjust="spacingAndGlyphs" fill="#ffe500">BRICON</text>
     </g>
     <g data-p="head">{{ bot_head() }}</g>
     <g data-p="trowel" class="only-tile">
@@ -85,9 +84,16 @@
       <path data-p="pole" d="M0 0v340" stroke="#8a5a2b" stroke-width="22" stroke-linecap="round" />
       <rect x="-125" y="-44" width="250" height="88" rx="30" fill="#fff" stroke="#3f4a55" stroke-width="12" />
     </g>
-    <g fill="none" stroke="#3f4a55" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
-      <path data-p="arm-l" /><path data-p="arm-r" />
+    {# Mỗi tay: viền, cánh tay, viền tay áo, tay áo, bo đen #}
+    {% for side in ['l', 'r'] %}
+    <g data-p="arm-{{ side }}" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke="#3f4a55" stroke-width="34" />
+      <path stroke="#fff" stroke-width="18" />
+      <path stroke="#1c1c1c" stroke-width="48" />
+      <path stroke="#ffe500" stroke-width="34" />
+      <path stroke="#1c1c1c" stroke-width="46" stroke-linecap="butt" />
     </g>
+    {% endfor %}
     <circle data-p="hand-l" r="30" fill="#fff" stroke="#3f4a55" stroke-width="10" />
     <circle data-p="hand-r" r="30" fill="#fff" stroke="#3f4a55" stroke-width="10" />
     <image class="only-tile" href="{{ asset_url('img/bao-dan-gach-do.webp') }}" x="500" y="710" width="150" height="150" />
@@ -137,63 +143,8 @@
     transform-origin: center;
     animation: bot-blink 3.6s infinite; /* người chớp mắt khoảng 15-20 lần mỗi phút */
   }
-  /* Tung hứng kiểu xiếc: hai tay ném chéo qua lại cho nhau */
   .bot-body {
-    transition: transform 0.5s ease, opacity 0.4s ease;
-  }
-  .bot-juggle {
-    opacity: 0;
     transition: opacity 0.4s ease;
-  }
-  .juggling .bot-body {
-    transform: translate(185px, 306px) scale(0.62);
-  }
-  .juggling .bot-juggle {
-    opacity: 1;
-  }
-  .juggling .bot-bag {
-    animation: bot-toss 2.4s linear infinite;
-  }
-  .juggling .bot-bag:nth-child(2) { animation-delay: -0.8s; }
-  .juggling .bot-bag:nth-child(3) { animation-delay: -1.6s; }
-  .juggling .bot-hand {
-    animation: bot-hand-left 0.8s linear -0.4s infinite;
-  }
-  .juggling .bot-hand-right {
-    animation: bot-hand 0.8s linear infinite;
-  }
-  @keyframes bot-toss {
-    0% { transform: translate(650px, 610px) rotate(14.0deg); }
-    4.375% { transform: translate(599px, 431px) rotate(10.5deg); }
-    8.75% { transform: translate(548px, 302px) rotate(7.0deg); }
-    13.125% { transform: translate(497px, 226px) rotate(3.5deg); }
-    17.5% { transform: translate(446px, 200px) rotate(0.0deg); }
-    21.875% { transform: translate(394px, 226px) rotate(-3.5deg); }
-    26.25% { transform: translate(343px, 302px) rotate(-7.0deg); }
-    30.625% { transform: translate(292px, 431px) rotate(-10.5deg); }
-    35% { transform: translate(241px, 610px) rotate(-14.0deg); }
-    42.5% { transform: translate(283px, 644px) rotate(-14deg); }
-    50% { transform: translate(326px, 610px) rotate(-14.0deg); }
-    54.375% { transform: translate(377px, 431px) rotate(-10.5deg); }
-    58.75% { transform: translate(428px, 302px) rotate(-7.0deg); }
-    63.125% { transform: translate(479px, 226px) rotate(-3.5deg); }
-    67.5% { transform: translate(530px, 200px) rotate(0.0deg); }
-    71.875% { transform: translate(582px, 226px) rotate(3.5deg); }
-    76.25% { transform: translate(633px, 302px) rotate(7.0deg); }
-    80.625% { transform: translate(684px, 431px) rotate(10.5deg); }
-    85% { transform: translate(735px, 610px) rotate(14.0deg); }
-    92.5% { transform: translate(692px, 644px) rotate(14deg); }
-    100% { transform: translate(650px, 610px) rotate(14deg); }
-  }
-  @keyframes bot-hand {
-    0%, 100% { transform: translate(-36px, 0); }
-    55% { transform: translate(49px, 0); }
-    78% { transform: translate(6px, 34px); }
-  }
-  @keyframes bot-hand-left {
-    0%, 100% { transform: translate(36px, 0); }
-    55% { transform: translate(-49px, 0); }
-    78% { transform: translate(-6px, 34px); }
   }
   @keyframes bot-sway {
     0%, 50%, 100% { transform: rotate(0); }
@@ -205,39 +156,26 @@
     0%, 80%, 87%, 90%, 97%, 100% { transform: scaleY(1); }
     83%, 84%, 93%, 94% { transform: scaleY(0.12); }
   }
-  /* Làm thợ: trét keo dán gạch, chà ron, lăn chống thấm (cử động ở static/js/chatbot-bot.js) */
+  /* Các màn: tung hứng, trét keo dán gạch, chà ron, lăn chống thấm (static/js/chatbot-bot.js) */
   .bot-work {
     opacity: 0;
     transition: opacity 0.4s ease;
   }
-  .act-tile .bot-work,
-  .act-grout .bot-work,
-  .act-water .bot-work {
-    opacity: 1;
-  }
-  .act-tile .bot-body,
-  .act-grout .bot-body,
-  .act-water .bot-body {
-    opacity: 0;
-  }
+  .acting .bot-work { opacity: 1; }
+  .acting .bot-body { opacity: 0; }
+  .acting.act-end .bot-work { opacity: 0; }
+  .acting.act-end .bot-body { opacity: 1; }
+  .only-juggle,
   .only-tile,
   .only-grout,
   .only-water {
     display: none;
   }
+  .act-juggle .only-juggle,
   .act-tile .only-tile,
   .act-grout .only-grout,
   .act-water .only-water {
     display: inline;
-  }
-  /* Hết màn: mờ dần rồi mới dừng chuyển động */
-  .act-end .bot-work.bot-work,
-  .act-end .bot-juggle.bot-juggle {
-    opacity: 0;
-  }
-  .act-end .bot-body.bot-body {
-    opacity: 1;
-    transform: none;
   }
   .chatbot-avatar {
     width: 38px;
