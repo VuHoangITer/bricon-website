@@ -12,13 +12,13 @@
     <rect class="bot-eye" x="391" y="446" width="44" height="69" rx="22" fill="#fff" />
     <rect class="bot-eye" x="541" y="446" width="44" height="69" rx="22" fill="#fff" />
 {% endmacro %}
-{% macro bot_face(juggle=false) %}
+{% macro bot_face(acts=false) %}
 {% if bot_logo and 'chatbot_logo.png' not in bot_logo %}
 <img src="{{ bot_logo }}" alt="" />
 {% else %}
 <svg class="bot-face" viewBox="0 0 972 972" aria-hidden="true" focusable="false">
   <circle cx="488" cy="480" r="405" fill="#f8c24a" />
-  {% if juggle %}
+  {% if acts %}
   {# Các màn diễn, static/js/chatbot-bot.js điều khiển các phần có data-p #}
   <g class="bot-work">
     <g class="only-tile">
@@ -52,11 +52,6 @@
       {% endfor %}
     </g>
     <path d="M0 800h972v172h-972z" fill="#6b5f50" />
-    <g class="only-juggle">
-      {% for item in ['bao-dan-gach-do', 'bao-dan-gach-vang', 'chai-epoxy'] %}
-      <image data-p="item" href="{{ asset_url('img/' ~ item ~ '.webp') }}" x="-95" y="-95" width="190" height="190" />
-      {% endfor %}
-    </g>
     <g fill="none" stroke="#1c1c1c" stroke-width="36" stroke-linecap="round" stroke-linejoin="round">
       <path data-p="leg-l" /><path data-p="leg-r" />
     </g>
@@ -77,8 +72,9 @@
       <path d="M-75-16h110v32h-110z" fill="#d3281e" />
     </g>
     <g data-p="bottle" class="only-grout">
-      <path d="M-9 0h18l8 70h-34z" fill="#d3281e" />
-      <image href="{{ asset_url('img/chai-epoxy.webp') }}" x="-150" y="55" width="300" height="300" />
+      {# Súng gắn chai Epoxy, đầu vòi nằm ở gốc tọa độ #}
+      <image href="{{ asset_url('img/bot-sung-epoxy.webp') }}" x="-48" y="-6" width="168" height="400" />
+      <circle data-p="bead" r="17" fill="#fff" stroke="#c9ced3" stroke-width="5" />
     </g>
     <g data-p="roller" class="only-water">
       <path data-p="pole" d="M0 0v340" stroke="#8a5a2b" stroke-width="22" stroke-linecap="round" />
@@ -124,39 +120,45 @@
   id="chatbotButton"
   aria-label="Mở trò chuyện"
 >
-  {{ bot_face(juggle=true) }}
+  {{ bot_face(acts=true) }}
 </button>
 
 <style>
   /* Con bot: chớp mắt hai cái liền, lắc lư; chỉ cử động bên trong khung tròn */
   .bot-face {
     display: block;
+    contain: strict;
+    will-change: transform; /* lớp vẽ riêng, không kéo cả trang vẽ lại */
     width: 100%;
     height: 100%;
   }
   .bot-head {
     transform-origin: 488px 520px;
-    animation: bot-sway 6s ease-in-out infinite;
   }
   .bot-eye {
     transform-box: fill-box;
     transform-origin: center;
-    animation: bot-blink 3.6s infinite; /* người chớp mắt khoảng 15-20 lần mỗi phút */
   }
   .bot-body {
     transition: opacity 0.4s ease;
   }
+  /* Script gắn lớp sway, blink theo nhịp; giữa hai nhịp không chạy gì cho nhẹ máy */
+  .bot-face.sway .bot-head {
+    animation: bot-sway 2.4s ease-in-out;
+  }
+  .bot-face.blink .bot-eye {
+    animation: bot-blink 0.65s;
+  }
   @keyframes bot-sway {
-    0%, 50%, 100% { transform: rotate(0); }
-    58%, 74% { transform: rotate(-9deg); }
-    66%, 82% { transform: rotate(9deg); }
-    90% { transform: rotate(0); }
+    0%, 100% { transform: rotate(0); }
+    20%, 60% { transform: rotate(-9deg); }
+    40%, 80% { transform: rotate(9deg); }
   }
   @keyframes bot-blink {
-    0%, 80%, 87%, 90%, 97%, 100% { transform: scaleY(1); }
-    83%, 84%, 93%, 94% { transform: scaleY(0.12); }
+    0%, 42%, 56%, 100% { transform: scaleY(1); }
+    18%, 24%, 76%, 82% { transform: scaleY(0.12); }
   }
-  /* Các màn: tung hứng, trét keo dán gạch, chà ron, lăn chống thấm (static/js/chatbot-bot.js) */
+  /* Các màn: trét keo dán gạch, chà ron, lăn chống thấm (static/js/chatbot-bot.js) */
   .bot-work {
     opacity: 0;
     transition: opacity 0.4s ease;
@@ -165,13 +167,11 @@
   .acting .bot-body { opacity: 0; }
   .acting.act-end .bot-work { opacity: 0; }
   .acting.act-end .bot-body { opacity: 1; }
-  .only-juggle,
   .only-tile,
   .only-grout,
   .only-water {
     display: none;
   }
-  .act-juggle .only-juggle,
   .act-tile .only-tile,
   .act-grout .only-grout,
   .act-water .only-water {

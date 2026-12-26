@@ -1,4 +1,4 @@
-/* Con bot ở nút chat diễn lần lượt: tung hứng, trét keo dán gạch, chà ron, lăn chống thấm.
+/* Con bot ở nút chat diễn lần lượt: trét keo dán gạch, bắn keo Epoxy vào khe, lăn chống thấm.
    Hình nằm trong templates/components/chatbot.html. Tay chân tính theo vị trí dụng cụ
    nên tay luôn cầm đúng chỗ; chỉ chạy lúc đang diễn. */
 (function () {
@@ -8,7 +8,7 @@
   var work = bot && bot.querySelector(".bot-work");
   if (!work || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  var ACTS = ["act-juggle", "act-tile", "act-grout", "act-water"];
+  var ACTS = ["act-tile", "act-grout", "act-water"];
   var FLOOR = 800;
   var TOP = 90;
   var COLS = [522, 768];
@@ -53,10 +53,10 @@
   var armR = part("arm-r"), armL = part("arm-l"), handR = part("hand-r"), handL = part("hand-l");
   var legs = [part("leg-l"), part("leg-r")], feet = [part("foot-l"), part("foot-r")];
 
-  // stand, hipY: chỗ đứng và độ cao hông (bỏ trống thì tự theo tay phải); r, l: chỗ hai tay cần tới; cheer 0..1: giơ tay ăn mừng khi xong việc
-  function pose(t, r, l, cheer, stand, hipY) {
+  // stand: chỗ đứng (bỏ trống thì tự theo tay phải); r, l: chỗ hai tay cần tới; cheer 0..1: giơ tay ăn mừng khi xong việc
+  function pose(t, r, l, cheer, stand) {
     var x = stand || clamp(r.x - 200, 262, 470);
-    var hip = hipY || clamp(mix(625, 725, (r.y - 130) / 600), 625, 725);
+    var hip = clamp(mix(625, 725, (r.y - 130) / 600), 625, 725);
     hip = mix(hip, 645 - Math.abs(Math.sin(t * 7)) * 22, cheer);
     var neck = hip - 105;
 
@@ -82,32 +82,11 @@
   }
 
   // Chỗ nắm trên cán dụng cụ đang nghiêng "deg" độ, cách đầu dụng cụ "len"
-  function grip(x, y, deg, len) {
+  // và lệch sang bên "side"
+  function grip(x, y, deg, len, side) {
     var a = deg * Math.PI / 180;
-    return { x: x - Math.sin(a) * len, y: y + Math.cos(a) * len };
-  }
-
-  // Tung hứng kiểu xiếc: hai tay ném chéo qua lại cho nhau, mỗi món đi hết một vòng trong 2,4 giây
-  var items = parts("item");
-  function juggleAct(t) {
-    var X = 488, IN = 115, OUT = 205;
-    items.forEach(function (item, i) {
-      var u = (t / 2.4 + i / 3) % 1, from = u < 0.5 ? 1 : -1, v = (u % 0.5) * 2, k;
-      if (v < 0.7) { // đang bay sang tay kia
-        k = v / 0.7;
-        move(item, X + from * mix(IN, -OUT, k), 575 - 4 * 375 * k * (1 - k), " rotate(" + (from * (14 - 28 * k)).toFixed(1) + ")");
-      } else { // nằm trong tay, đưa vào trong để ném trả
-        k = (v - 0.7) / 0.3;
-        move(item, X - from * mix(OUT, IN, k), 575 + Math.sin(k * Math.PI) * 34, " rotate(" + (from * -14) + ")");
-      }
-    });
-    function hand(side, w) {
-      var k = w < 0.55 ? ease(w, 0, 0.55) : (w - 0.55) / 0.45;
-      return w < 0.55
-        ? { x: X + side * mix(IN, OUT, k), y: 625 }
-        : { x: X + side * mix(OUT, IN, k), y: 625 + Math.sin(k * Math.PI) * 34 };
-    }
-    pose(t, hand(1, (t / 0.8) % 1), hand(-1, (t / 0.8 + 0.5) % 1), 0, X, 652 + Math.sin(t / 0.4 * Math.PI) * 8);
+    side = side || 0;
+    return { x: x - Math.sin(a) * len + Math.cos(a) * side, y: y + Math.cos(a) * len + Math.sin(a) * side };
   }
 
   var glue = parts("glue"), tiles = parts("tile"), trowel = part("trowel");
@@ -138,16 +117,20 @@
     pose(t, r, l, ease(t, 8.9, 9.3), stand);
   }
 
-  var down = part("grout-down"), across = part("grout-across"), bottle = part("bottle");
+  var down = part("grout-down"), across = part("grout-across"), bottle = part("bottle"), bead = part("bead");
+  // Một tay bóp cò súng, một tay đỡ thân súng
   function groutAct(t) {
     var a = ease(t, 0.5, 3.8), b = ease(t, 3.8, 4.7), c = ease(t, 4.7, 8.3);
     var x = mix(mix(644, 402, b), 892, c), y = mix(mix(TOP, FLOOR - 10, a), 440, b);
-    var deg = mix(mix(mix(58, 100, a), 25, b), 72, c);
+    var deg = mix(mix(mix(58, 112, a), 25, b), 72, c);
     grow(down, 0, TOP, 1, a);
     grow(across, 400, 0, c, 1);
     move(bottle, x, y, " rotate(" + deg.toFixed(1) + ")");
     bottle.style.opacity = 1 - ease(t, 8.4, 8.7);
-    pose(t, grip(x, y, deg, 190), grip(x, y, deg, 300), ease(t, 8.6, 9));
+    // Đang bơm thì keo phồng ở đầu vòi, tay bóp cò theo nhịp
+    var pump = (a > 0 && a < 1) || (c > 0 && c < 1);
+    bead.setAttribute("r", pump ? (17 + Math.sin(t * 12) * 5).toFixed(1) : 0);
+    pose(t, grip(x, y, deg, 310 - (pump ? Math.sin(t * 6) * 9 : 0), 62), grip(x, y, deg, 205, 26), ease(t, 8.6, 9));
   }
 
   var coats = parts("coat"), roller = part("roller"), pole = part("pole"), drops = parts("drop");
@@ -178,7 +161,7 @@
     pose(t, grip(x, y, deg, 210), grip(x, y, deg, 320), ease(t, 6.6, 7));
   }
 
-  var DRAW = { "act-juggle": juggleAct, "act-tile": tileAct, "act-grout": groutAct, "act-water": waterAct };
+  var DRAW = { "act-tile": tileAct, "act-grout": groutAct, "act-water": waterAct };
   var next = 0, playing = false;
   try {
     next = Number(sessionStorage.getItem("briconAct")) || 0; // qua trang khác thì diễn tiếp màn sau
@@ -186,8 +169,7 @@
 
   function play() {
     if (document.hidden || playing) return;
-    var act = ACTS[next % ACTS.length], draw = DRAW[act];
-    var length = act === "act-juggle" ? 7200 : 10000;
+    var act = ACTS[next % ACTS.length], draw = DRAW[act], length = 10000;
     next = (next + 1) % ACTS.length;
     try {
       sessionStorage.setItem("briconAct", next);
@@ -198,8 +180,8 @@
     draw(0);
     requestAnimationFrame(function frame(now) {
       if (!playing) return;
-      draw(clamp((now - start) / 1000, 0, 10));
       requestAnimationFrame(frame);
+      draw(clamp((now - start) / 1000, 0, 10));
     });
     bot.classList.add("acting", act);
     setTimeout(function () { bot.classList.add("act-end"); }, length);
@@ -208,6 +190,19 @@
       playing = false;
     }, length + 600);
   }
+
+  // Chớp mắt hai cái liền và lắc đầu theo nhịp, xong thì gỡ lớp để không chạy ngầm.
+  // Con bot trong khung chat chỉ cử động khi khung đang mở
+  function gesture(name, length) {
+    if (document.hidden) return;
+    [].forEach.call(document.querySelectorAll(".bot-face"), function (face) {
+      if (bot.contains(face) ? playing : !document.body.classList.contains("chatbot-open")) return;
+      face.classList.add(name);
+      setTimeout(function () { face.classList.remove(name); }, length);
+    });
+  }
+  setInterval(gesture, 3600, "blink", 700);
+  setInterval(gesture, 6000, "sway", 2450);
 
   bot.briconDraw = DRAW; // để xem thử từng khoảnh khắc khi chỉnh sửa
   setTimeout(play, 2000);
