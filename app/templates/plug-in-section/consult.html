@@ -1,0 +1,973 @@
+<!-- ==================== BỐN SẢN PHẨM TRÊN MỘT SÀN ==================== -->
+{# Nửa trái là khu khô ráo, nửa phải là khu ẩm ướt, đi lại nhiều: chống thấm và ron Epoxy làm ở nửa phải #}
+{% set hotline = get_setting('hotline') or '0901.180.094' %}
+{% set steps = [
+  ('Chống thấm', 'Quét chỗ ẩm ướt trước khi lát gạch', 'thung-chong-tham', 174),
+  ('Keo dán gạch', 'Trét keo răng cưa rồi đặt gạch', 'bao-dan-gach-vang', 136),
+  ('Keo chà ron', 'Cho chỗ khô ráo, trộn với nước Ceramic', 'tui-cha-ron', 148),
+  ('Keo Epoxy', 'Cho chỗ ẩm ướt, hay đi lại', 'chai-epoxy', 98),
+] %}
+{# Màu ron bột, lấy theo trang Bảng màu #}
+{% set colors = [
+  ('Trắng sứ', '#FCFCFC'), ('Vàng kem sữa', '#FCEDBA'), ('Kem ngà', '#F9E7BD'), ('Vàng kem', '#FCD999'),
+  ('Kem sữa', '#FBE1BC'), ('Xám trắng', '#EBE7E2'), ('Vàng', '#FBD476'), ('Xám xi măng', '#999B9F'),
+  ('Xám đậm', '#676E78'), ('Xám rêu nhạt', '#DBD6B8'), ('Xám bạc', '#CDCBCA'), ('Đen kim cương', '#111110'),
+  ('Hồng đất', '#D17A5F'), ('Nâu đỏ', '#85361F'), ('Nâu gỗ', '#AD5A1C'), ('Nâu hồng xám', '#C48B7D'),
+  ('Nâu gỗ đậm', '#865325'), ('Xanh biển nhạt', '#D8E6F2'), ('Xanh ngọc nhạt', '#DAE5BA'), ('Xanh biển sáng', '#58CAF9'),
+  ('Xanh băng', '#C5EDF4'), ('Xanh da trời', '#B8D2EA'), ('Xanh mint nhạt', '#D1F0E5'), ('Xanh ngọc đậm', '#26746E'),
+  ('Xanh cổ vịt nhạt', '#62B7B7'), ('Hồng sứ', '#FBE7E4'), ('Hồng be', '#F8C5AD'), ('Cam san hô', '#FC8A63'),
+  ('Đỏ gạch nung', '#CC2B07'), ('Cam Đào', '#F99675'),
+] %}
+{# Màu ron Epoxy, mã đo thật trên bricon-checkin.site/bang-mau, màu số 1 đến 34 #}
+{% set epoxy_colors = [
+  ('Trắng sứ', '#E7E8E2'), ('Kem nhạt', '#F1D9BE'), ('Kem đào', '#ECC9A9'), ('Hồng sứ', '#E3B9B8'),
+  ('Xám xi măng', '#72787D'), ('Vàng cam', '#DFA059'), ('Xám xanh than', '#5B6163'), ('Xám nâu', '#665B5D'),
+  ('Nâu đỏ', '#986763'), ('Nâu gỗ', '#9B8073'), ('Xanh biển nhạt', '#76BFCB'), ('Xanh ngọc nhạt', '#B1B199'),
+  ('Xám rêu nhạt', '#9C9F92'), ('Xanh navy', '#00254D'), ('Nâu hồng', '#9E796E'), ('Xanh băng', '#C5EDF4'),
+  ('Xám bạc', '#9CA1A6'), ('Xám xanh ngọc', '#94A8AC'), ('Nâu hồng xám', '#997E7B'), ('Nâu hồng đất', '#9B7A6F'),
+  ('Xanh mint nhạt', '#5A909A'), ('Kem sữa', '#E5B279'), ('Nâu đất', '#8E7065'), ('Xám trắng', '#B4B9BC'),
+  ('Đỏ gạch nung', '#4B1E0A'), ('Xanh ngọc đậm', '#073127'), ('Vàng nghệ', '#B06A00'), ('Đỏ gạch', '#974A37'),
+  ('Đen kim cương', '#161611'), ('Xanh ngọc', '#62B7B7'), ('Nâu socola', '#523726'), ('Xám tro', '#979691'),
+  ('Nâu socola sữa', '#533725'), ('Be nâu', '#AB9C86'),
+] %}
+<section class="consult" aria-labelledby="consult-title">
+  <div class="container">
+    <div class="consult-box" id="consult">
+      <div class="consult-text">
+        <h2 class="consult-title" id="consult-title">Từ nền nhà tới đường ron, Bricon có đủ</h2>
+        <p class="consult-desc">Gửi diện tích và khổ gạch, Bricon chọn đúng loại keo và tính giúp số lượng. <a href="https://www.bricon-checkin.site/bang-mau" target="_blank" rel="noopener">Xem màu pha thực tế</a></p>
+      </div>
+
+      <div class="consult-scene" aria-hidden="true">
+        <canvas class="consult-paint"></canvas>
+        <div class="consult-tiles">
+          {% for i in range(32) %}<span class="{{ 'wet' if i % 8 > 3 }}"></span>{% endfor %}
+        </div>
+        {% for place in ('Khô Ráo', 'Ẩm Ướt, Hay Đi Lại') %}
+        <span class="consult-zone {{ 'consult-zone-wet' if loop.last }}"><b>{{ place|replace(', ', ',<br> ')|safe }}</b><span class="consult-note"><i></i><span></span></span></span>
+        <div class="consult-colors {{ 'consult-colors-wet' if loop.last }}">
+          {% for name, code in (epoxy_colors if loop.last else colors) %}<i style="background: {{ code }}" data-name="{{ name }}" data-code="{{ code }}"></i>{% endfor %}
+        </div>
+        {% endfor %}
+
+        {# Sản phẩm đứng cạnh chỗ đang làm #}
+        <img class="consult-item" data-item="chongtham" src="{{ asset_url('img/thung-chong-tham.webp') }}" width="174" height="216" alt="" />
+        <img class="consult-item" data-item="baokeo" src="{{ asset_url('img/bao-dan-gach-vang.webp') }}" width="136" height="216" alt="" />
+        <img class="consult-item" data-item="xo" src="{{ asset_url('img/dc-xo-tron.webp') }}" width="332" height="270" alt="" />
+        <i class="consult-pour consult-pour-water"></i>
+        <i class="consult-pour consult-pour-powder"></i>
+        <img class="consult-item" data-item="nuoc" src="{{ asset_url('img/nuoc-tron-ron.webp') }}" width="164" height="216" alt="" />
+        <img class="consult-item" data-item="tuiron" src="{{ asset_url('img/tui-cha-ron.webp') }}" width="148" height="216" alt="" />
+
+        {# Dụng cụ đang thao tác #}
+        <svg class="consult-item" data-item="rulo" viewBox="0 0 120 200" width="120" height="200">
+          <defs>
+            <linearGradient id="ruloNap" x2="0" y2="1">
+              <stop offset="0" stop-color="#8b949c" />
+              <stop offset="0.35" stop-color="#77818a" />
+              <stop offset="1" stop-color="#434b53" />
+            </linearGradient>
+          </defs>
+          <path d="M108 20h8v44H60v42" fill="none" stroke="#c9ced3" stroke-width="5" stroke-linejoin="round" />
+          <rect x="4" y="2" width="104" height="36" rx="9" fill="url(#ruloNap)" />
+          <rect x="50" y="102" width="20" height="94" rx="9" fill="#ffd600" />
+          <path d="M56 112v74" stroke="#fff" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round" />
+        </svg>
+        <img class="consult-item" data-item="bay" src="{{ asset_url('img/dc-bay-rang-cua.webp') }}" width="100" height="199" alt="" />
+        <img class="consult-item" data-item="bancha" src="{{ asset_url('img/dc-ban-cha.webp') }}" width="214" height="122" alt="" />
+        {# Chuẩn bị Epoxy: cắt đầu vòi, lắp vòi trộn, gắn súng, bỏ đoạn keo đầu #}
+        <svg class="consult-item" data-item="giay" viewBox="0 0 150 60" width="150" height="60">
+          <path d="M12 8 144 4l-8 48L4 56z" fill="#b98f5f" />
+          <path d="M12 8 144 4l-1 6L11 14z" fill="#d0aa7c" />
+          <g class="consult-blob">
+            <ellipse cx="76" cy="32" rx="26" ry="11" fill="#dfa059" />
+            <path d="M58 30c10-9 26-8 34 0-8 8-22 9-34 0z" fill="#ebc08f" />
+          </g>
+        </svg>
+        <img class="consult-item" data-item="sung" src="{{ asset_url('img/dc-sung.webp') }}" width="277" height="300" alt="" />
+        <img class="consult-item" data-item="chai" src="{{ asset_url('img/chai-epoxy.webp') }}" width="98" height="216" alt="" />
+        <img class="consult-item" data-item="dauchai" src="{{ asset_url('img/chai-epoxy.webp') }}" width="98" height="216" alt="" />
+        <img class="consult-item" data-item="lap" src="{{ asset_url('img/epoxy-lap-voi.webp') }}" width="88" height="300" alt="" />
+        <svg class="consult-item" data-item="dao" viewBox="0 0 150 34" width="150" height="34">
+          <path d="M0 26 14 10h44v16z" fill="#dfe4e8" stroke="#9aa3ab" />
+          <path d="M26 10 20 26M38 10l-6 16M50 10l-6 16" stroke="#9aa3ab" />
+          <path d="M54 5h84a10 10 0 0 1 10 10v5a10 10 0 0 1-10 10H54z" fill="#1f2937" />
+          <rect x="70" y="11" width="46" height="8" rx="4" fill="#ffd600" />
+        </svg>
+      </div>
+
+      <div class="consult-steps">
+        {% for name, note, image, width in steps %}
+        <button type="button" class="consult-step">
+          <img src="{{ asset_url('img/' ~ image ~ '.webp') }}" width="{{ width }}" height="216" alt="" />
+          <span>
+            <b>{{ name }}</b>
+            <small>{{ note }}</small>
+          </span>
+        </button>
+        {% endfor %}
+      </div>
+
+      <div class="consult-actions">
+        <a
+          href="{{ get_setting('zalo_url') or 'https://zalo.me/0901180094' }}"
+          target="_blank"
+          rel="noopener"
+          class="consult-btn consult-btn-main"
+        >
+          <i class="bi bi-chat-dots-fill" aria-hidden="true"></i>Nhắn Zalo
+        </a>
+        <a href="tel:{{ hotline|replace('.', '')|replace(' ', '') }}" class="consult-btn">
+          <i class="bi bi-telephone-fill" aria-hidden="true"></i>{{ hotline }}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .consult {
+    padding: 56px 0;
+  }
+
+  .consult-box {
+    display: grid;
+    grid-template: 'text scene' auto 'actions scene' 1fr 'steps steps' auto / 5fr 7fr;
+    gap: 0 56px;
+  }
+
+  .consult-text {
+    grid-area: text;
+    padding-top: 16px;
+  }
+
+  .consult .consult-title {
+    margin: 0 0 12px;
+    font-size: 34px !important; /* style.css ép cỡ chữ section h2 */
+    font-weight: 800;
+    line-height: 1.2;
+    color: #111827;
+    text-wrap: balance;
+  }
+
+  .consult-desc {
+    max-width: 420px;
+    margin: 0 0 24px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: #4b5563;
+  }
+
+  .consult-desc a {
+    color: #111827;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: #ffd600;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .consult-actions {
+    grid-area: actions;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .consult-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 48px;
+    padding: 0 24px;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    font-weight: 700;
+    color: #111827;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+
+  .consult-btn:hover {
+    border-color: #111827;
+    color: #111827;
+  }
+
+  .consult-btn-main {
+    border-color: #ffd600;
+    background: #ffd600;
+  }
+
+  .consult-btn-main:hover {
+    border-color: #f5c400;
+    background: #f5c400;
+  }
+
+  /* Sàn nhà. Lớp sơn, keo, ron vẽ trên canvas nằm dưới gạch nên màu ron chỉ lộ ở khe */
+  .consult-scene {
+    grid-area: scene;
+    position: relative;
+    aspect-ratio: 2;
+    border-radius: 16px;
+    background: linear-gradient(160deg, #d5d3ce, #bfbcb5);
+    overflow: hidden;
+  }
+
+  .consult-paint {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .consult-tiles {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 8px;
+  }
+
+  .consult-tiles span {
+    background: linear-gradient(135deg, #dcc9ad, #cbb491);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+    transition: opacity 0.16s, transform 0.34s cubic-bezier(0.3, 1.4, 0.6, 1);
+  }
+
+  .consult-tiles span:nth-child(3n + 2) {
+    background: linear-gradient(120deg, #d3bd9c, #c5ac87);
+  }
+
+  .consult-tiles .wet {
+    background: linear-gradient(135deg, #4f7480, #3d5f6b);
+  }
+
+  .consult-tiles .wet:nth-child(3n + 2) {
+    background: linear-gradient(120deg, #587f8b, #456a76);
+  }
+
+  .consult-tiles .off {
+    opacity: 0;
+    transform: translateY(-16px) scale(1.12);
+  }
+
+  .consult-zone {
+    position: absolute;
+    z-index: 1;
+    top: 12px;
+    left: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    max-width: calc(50% - 24px);
+    font-size: 13px;
+    line-height: 1.35;
+    color: #1f2937;
+  }
+
+  /* Tên khu vực luôn hiện, dòng dưới là việc đang làm hoặc màu ron */
+  .consult-zone b,
+  .consult-note {
+    padding: 4px 11px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.92);
+    font-weight: 600;
+  }
+
+  .consult-zone br {
+    display: none;
+  }
+
+  .consult-note {
+    display: none;
+    background: rgba(31, 41, 55, 0.88);
+    color: #fff;
+  }
+
+  .consult-note.show {
+    display: block;
+  }
+
+  /* Chấm màu ron, chỉ hiện khi đang chà ron */
+  .consult-zone i {
+    display: none;
+    width: 12px;
+    height: 12px;
+    margin-right: 6px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7);
+    vertical-align: -1px;
+  }
+
+  .consult-zone.on i {
+    display: inline-block;
+  }
+
+  /* Dải màu sát đáy sàn, màu đang dùng nhô lên */
+  .consult-colors {
+    position: absolute;
+    inset: auto 50% 0 0;
+    display: flex;
+    align-items: flex-end;
+    height: 24px;
+    opacity: 0;
+    transform: translateY(100%);
+    transition: opacity 0.3s, transform 0.35s;
+  }
+
+  .consult-colors-wet {
+    inset: auto 0 0 50%;
+  }
+
+  .consult-colors.on {
+    opacity: 1;
+    transform: none;
+  }
+
+  .consult-colors i {
+    flex: 1;
+    height: 12px;
+    transition: height 0.25s;
+  }
+
+  .consult-colors i.on {
+    flex-grow: 2.4;
+    height: 24px;
+    border-radius: 4px 4px 0 0;
+    box-shadow: 0 0 0 2px #fff;
+    z-index: 1;
+  }
+
+  .consult-zone-wet {
+    left: calc(50% + 12px);
+  }
+
+  /* Vị trí do script đặt bằng transform */
+  .consult-item {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: auto;
+    height: auto;
+    max-width: none;
+    opacity: 0;
+    filter: drop-shadow(0 6px 7px rgba(0, 0, 0, 0.32));
+    transition: opacity 0.3s;
+    will-change: transform;
+  }
+
+  .consult-item[data-item='chai'] {
+    clip-path: inset(var(--cut, 0) -20% -20%);
+  }
+
+  .consult-item[data-item='dauchai'] {
+    clip-path: inset(-20% -20% 93%);
+  }
+
+  .consult-item[data-item='lap'] {
+    clip-path: inset(0 0 var(--hide, 0));
+  }
+
+  .consult-blob {
+    transform-origin: 76px 32px;
+    transform: scale(var(--blob, 0));
+  }
+
+  .consult-item.on {
+    opacity: 1;
+  }
+
+  .consult-pour {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 4px;
+    opacity: 0;
+    transform-origin: top;
+  }
+
+  .consult-pour-water {
+    background: linear-gradient(90deg, #dff3ff, #fff 45%, #b9dcf0);
+  }
+
+  .consult-pour-powder {
+    background: linear-gradient(90deg, #c9c4b8, #f1ede4 50%, #bdb7a9);
+  }
+
+  .consult-steps {
+    grid-area: steps;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 28px;
+  }
+
+  .consult-step {
+    --done: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #fff;
+    text-align: left;
+    color: #111827;
+    overflow: hidden;
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+
+  .consult-step:hover {
+    border-color: #9ca3af;
+  }
+
+  .consult-step:focus-visible {
+    outline: 2px solid #111827;
+    outline-offset: 2px;
+  }
+
+  .consult-step::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: #ffd600;
+    transform: scaleX(var(--done));
+    transform-origin: left;
+  }
+
+  .consult-step.on {
+    background: #fffbe6;
+    border-color: #f1dc7a;
+  }
+
+  .consult-step img {
+    flex: 0 0 46px;
+    width: 46px;
+    height: 58px;
+    object-fit: contain;
+  }
+
+  .consult-step b,
+  .consult-step small {
+    display: block;
+  }
+
+  .consult-step b {
+    font-size: 16px;
+  }
+
+  .consult-step small {
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #6b7280;
+  }
+
+  @media (max-width: 991.98px) {
+    .consult-box {
+      grid-template: 'text' 'scene' 'steps' 'actions' / 1fr;
+      row-gap: 16px;
+    }
+
+    .consult-text {
+      padding-top: 0;
+    }
+
+    .consult-desc {
+      max-width: none;
+      margin: 0;
+    }
+
+    .consult-steps {
+      gap: 10px;
+      margin-top: 0;
+    }
+
+    .consult-step {
+      flex-direction: column;
+      gap: 8px;
+      text-align: center;
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    .consult {
+      padding: 32px 0;
+    }
+
+    .consult-box {
+      row-gap: 12px;
+    }
+
+    .consult .consult-title {
+      margin-bottom: 6px;
+      font-size: 22px !important;
+    }
+
+    .consult-desc {
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .consult-scene {
+      border-radius: 12px;
+    }
+
+    .consult-tiles {
+      gap: 6px;
+    }
+
+    .consult-zone {
+      top: 8px;
+      left: 8px;
+      flex-direction: row;
+      gap: 4px;
+      max-width: calc(50% - 12px);
+      font-size: 11px;
+      line-height: 1.25;
+    }
+
+    .consult-zone br {
+      display: inline;
+    }
+
+    .consult-zone b,
+    .consult-note {
+      padding: 2px 8px;
+      border-radius: 11px;
+    }
+
+    /* Tên màu nằm bên phải tên khu vực, dài quá thì tự xuống dòng */
+    .consult-zone b {
+      flex: none;
+    }
+
+    .consult-note {
+      padding: 3px 7px;
+      font-size: 10px;
+    }
+
+    .consult-zone i {
+      width: 9px;
+      height: 9px;
+      margin-right: 4px;
+    }
+
+    .consult-zone-wet {
+      left: calc(50% + 8px);
+    }
+
+    .consult-steps {
+      gap: 6px;
+    }
+
+    .consult-step {
+      gap: 5px;
+      padding: 8px 2px 10px;
+      border-radius: 10px;
+    }
+
+    .consult-step img {
+      flex-basis: 40px;
+      width: 36px;
+      height: 40px;
+    }
+
+    .consult-step b {
+      font-size: 12px;
+      line-height: 1.25;
+    }
+
+    .consult-step small {
+      display: none;
+    }
+
+    .consult-actions {
+      gap: 8px;
+    }
+
+    .consult-btn {
+      flex: 1;
+      min-height: 44px;
+      padding: 0 8px;
+      font-size: 15px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .consult-tiles span,
+    .consult-item {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    const box = document.getElementById('consult');
+    const scene = box.querySelector('.consult-scene');
+    const canvas = box.querySelector('.consult-paint');
+    const ctx = canvas.getContext('2d');
+    const tiles = [...box.querySelectorAll('.consult-tiles span')];
+    const steps = [...box.querySelectorAll('.consult-step')];
+    const zones = [...box.querySelectorAll('.consult-zone')];
+    const palettes = [...box.querySelectorAll('.consult-colors')].map((el) => ({ el, items: [...el.children] }));
+    const codes = palettes.map((p) => Object.fromEntries(p.items.map((i) => [i.dataset.name, i.dataset.code])));
+    const items = {};
+    box.querySelectorAll('.consult-item').forEach((el) => {
+      items[el.dataset.item] = { el, ratio: el.getAttribute('width') / el.getAttribute('height') };
+    });
+    const water = box.querySelector('.consult-pour-water');
+    const powder = box.querySelector('.consult-pour-powder');
+
+    // Thời gian từng bước, tính bằng mili giây
+    const ROLL = 3400;                              // lăn chống thấm
+    const TILE = 5000;                              // trét keo và lát gạch
+    const MIX = 2600, GROUT = 3200;          // trộn ron, chà ron
+    const PREP = 6200, INJECT = 4600;               // chuẩn bị súng, bơm epoxy
+    const COLOR = 800;                              // mỗi màu khi khoe bảng màu
+    const PAUSE = 700, END_PAUSE = 1800;
+    const RON = {
+      2: ['Trắng sứ', 'Nâu gỗ', 'Xanh ngọc đậm', 'Đỏ gạch nung', 'Đen kim cương', 'Kem ngà'],
+      3: ['Vàng cam', 'Kem nhạt', 'Xanh ngọc', 'Hồng sứ', 'Đỏ gạch', 'Trắng sứ'],
+    };
+    const TIMES = [ROLL, TILE, MIX + GROUT + COLOR * RON[2].length, PREP + INJECT + COLOR * RON[3].length];
+
+    let W = 0, H = 0, gap = 8;
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const smooth = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = scene.clientWidth;
+      H = scene.clientHeight;
+      gap = parseFloat(getComputedStyle(box.querySelector('.consult-tiles')).columnGap) || 8;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // Đặt một hình lên sàn. (ax, ay) là điểm trên hình được neo vào (x, y)
+    function put(name, x, y, height, ax = 0.5, ay = 1, angle = 0) {
+      const item = items[name], w = height * item.ratio;
+      item.el.classList.add('on');
+      item.el.style.height = height + 'px';
+      item.el.style.transformOrigin = `${ax * 100}% ${ay * 100}%`;
+      item.el.style.transform = `translate(${x - ax * w}px, ${y - ay * height}px) rotate(${angle}deg)`;
+      shown.add(name);
+    }
+    let shown = new Set();
+
+    // Đi dọc các đoạn thẳng [x1, y1, x2, y2] tới tỉ lệ p, vẽ phần đã đi, trả về vị trí đầu dụng cụ
+    function trace(segments, p, width, color, cap = 'butt') {
+      const lengths = segments.map((s) => Math.hypot(s[2] - s[0], s[3] - s[1]));
+      let left = lengths.reduce((a, b) => a + b, 0) * clamp(p);
+      let tip = [segments[0][0], segments[0][1]];
+      ctx.lineWidth = width;
+      ctx.strokeStyle = color;
+      ctx.lineCap = cap;
+      for (let i = 0; i < segments.length && left > 0; i++) {
+        const [x1, y1, x2, y2] = segments[i];
+        const k = Math.min(1, left / lengths[i]);
+        tip = [x1 + (x2 - x1) * k, y1 + (y2 - y1) * k];
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(tip[0], tip[1]);
+        ctx.stroke();
+        left -= lengths[i];
+      }
+      return tip;
+    }
+
+    function half(right, paint) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(right ? W / 2 - gap / 2 : 0, 0, W / 2 + (right ? gap : 0), H);
+      ctx.clip();
+      const result = paint();
+      ctx.restore();
+      return result;
+    }
+
+    function coat(p) {
+      const lane = W / 8;
+      const path = [0, 1, 2, 3].map((i) => {
+        const x = W / 2 + lane * (i + 0.5);
+        return i % 2 ? [x, H, x, 0] : [x, 0, x, H];
+      });
+      return half(true, () => trace(path, p, lane + 1, '#4d565f'));
+    }
+
+    // Vệt keo nằm ngang do bay răng cưa kéo từ trái sang, hai lượt
+    function glue(lane, p) {
+      const top = lane * H / 2, right = W * clamp(p);
+      ctx.fillStyle = '#b6b8ba';
+      ctx.fillRect(0, top, right, H / 2);
+      ctx.fillStyle = '#8d8f92';
+      const ridge = Math.max(5, H / 38);
+      for (let y = top + 1; y < top + H / 2; y += ridge) ctx.fillRect(0, y, right, ridge * 0.42);
+    }
+
+    function grout(p, color) {
+      const row = H / 4;
+      const path = [0, 1, 2, 3].map((i) => {
+        const y = row * (i + 0.5);
+        return i % 2 ? [W / 2, y, 0, y] : [0, y, W / 2, y];
+      });
+      return half(false, () => trace(path, p, row + 1, color));
+    }
+
+    function inject(p, color) {
+      const col = (W + gap) / 8, row = (H + gap) / 4, a = W / 2 - gap / 2;
+      const path = [];
+      for (let i = 0; i < 4; i++) {
+        const x = col * (4 + i) - gap / 2;
+        path.push(i % 2 ? [x, 0, x, H] : [x, H, x, 0]);
+      }
+      for (let i = 3; i > 0; i--) {
+        const y = row * i - gap / 2;
+        path.push(i % 2 ? [W, y, a, y] : [a, y, W, y]);
+      }
+      return half(true, () => trace(path, p, gap + 1, color));
+    }
+
+    function mixColor(a, b, k) {
+      const part = (hex, i) => parseInt(hex.slice(i, i + 2), 16);
+      return `rgb(${[1, 3, 5].map((i) => Math.round(part(a, i) + (part(b, i) - part(a, i)) * k)).join(',')})`;
+    }
+
+    // Màu ron ở thời điểm t (ms) sau khi đã trét xong; t âm là còn đang trét
+    function ronColor(step, t) {
+      const names = RON[step], codeOf = codes[step - 2];
+      const i = clamp(Math.floor(t / COLOR), 0, names.length - 1);
+      const from = codeOf[names[Math.max(0, i - 1)]], to = codeOf[names[i]];
+      return { name: names[i], code: mixColor(from, to, smooth((t - i * COLOR) / 260)) };
+    }
+
+    function label(zone, name, active) {
+      const note = zone.lastElementChild, text = note.lastElementChild;
+      if (name && text.textContent !== name) text.textContent = name;
+      note.classList.toggle('show', Boolean(name));
+      zone.classList.toggle('on', Boolean(active));
+    }
+
+    function pour(el, on, x, top, bottom, width) {
+      el.style.opacity = on ? 1 : 0;
+      el.style.width = width + 'px';
+      el.style.height = Math.max(0, bottom - top) + 'px';
+      el.style.transform = `translate(${x - width / 2}px, ${top}px)`;
+    }
+
+    const mix = (a, b, k) => a + (b - a) * k;
+    const GUN = 0.64;    // cỡ súng khi bơm, so với chiều cao sàn
+    const LAP = 0.8786;  // chai đã lắp vòi so với súng
+    const DOCK = 148;    // góc của chai khi nằm trong súng
+
+    // Súng đã gắn chai, neo ở đầu vòi
+    function gun(x, y, size) {
+      put('sung', x, y, size, 0.99, 0.994);
+      put('lap', x, y, size * LAP, 0.5, 0, DOCK);
+      items.lap.el.style.setProperty('--hide', 0);
+    }
+
+    // Cắt đầu vòi, lắp vòi trộn, đặt vào súng, bỏ đoạn keo đầu rồi đưa súng vào khe
+    function prepare(t) {
+      const CUT = 1500, NOZZLE = 2600, LOAD = 4000, PURGE = 5600;
+      const big = H * 0.84, lapH = big * LAP;
+      const x = W * 0.22, bottom = H * 0.97, chaiH = lapH * 0.65, top = bottom - chaiH;
+      const tipX = W * 0.44, tipY = H * 0.88;
+
+      if (t < NOZZLE) {
+        const sliced = smooth((t - 800) / 500);
+        put('chai', x, bottom, chaiH);
+        items.chai.el.style.setProperty('--cut', sliced > 0 ? '7%' : '-20%');
+        if (t < CUT) {
+          // Đầu chai rơi sang trái khi dao đi qua
+          put('dauchai', x - H * 0.3 * sliced, bottom + H * 0.5 * sliced * sliced, chaiH, 0.5, 1, -50 * sliced);
+          put('dao', mix(W * 0.46, x - W * 0.03, smooth((t - 250) / 850)), top + chaiH * 0.07, H * 0.12, 0, 0.6);
+        } else {
+          put('lap', x, bottom - H * 0.35 * (1 - smooth((t - CUT) / 800)), lapH, 0.5, 1);
+          items.lap.el.style.setProperty('--hide', '66%');
+        }
+        label(zones[0], t < CUT ? 'Cắt đầu vòi' : 'Lắp vòi trộn');
+      } else if (t < LOAD) {
+        // Xoay chai chúi xuống, súng trượt vào ôm lấy chai
+        const k = smooth((t - NOZZLE) / 750), slide = 1 - smooth((t - NOZZLE - 450) / 650);
+        const rad = DOCK * Math.PI / 180;
+        const endX = tipX - Math.sin(rad) * lapH / 2, endY = tipY + Math.cos(rad) * lapH / 2;
+        if (slide < 1) put('sung', tipX - H * 0.45 * slide, tipY - H * 0.7 * slide, big, 0.99, 0.994);
+        put('lap', mix(x, endX, k), mix(bottom - lapH / 2, endY, k), lapH, 0.5, 0.5, DOCK * k);
+        items.lap.el.style.setProperty('--hide', 0);
+        label(zones[0], 'Gắn vào súng');
+      } else {
+        const squeeze = smooth((t - LOAD - 250) / 1000), go = smooth((t - PURGE) / (PREP - PURGE));
+        if (go < 0.4) put('giay', tipX, H * 0.93, H * 0.17, 0.5, 0.5);
+        items.giay.el.style.setProperty('--blob', squeeze);
+        const push = squeeze > 0 && squeeze < 1 ? Math.sin(t / 60) * H * 0.006 : 0;
+        gun(mix(tipX, W / 2 - gap / 2, go), mix(tipY, H, go) + push, H * mix(0.84, GUN, go));
+        label(zones[0], 'Bỏ đoạn keo đầu');
+      }
+    }
+
+    // Vẽ cả sàn ở bước current, đã chạy t mili giây
+    function draw(current, t) {
+      // Thời gian đã chạy của từng bước: bước trước coi như xong, bước sau chưa bắt đầu
+      const at = (i) => (i < current ? 1e6 : i === current ? t : -1);
+      const before = shown;
+      shown = new Set();
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. Lăn chống thấm nửa bên phải
+      if (at(0) >= 0) {
+        const p = clamp(at(0) / ROLL);
+        const tip = coat(p);
+        if (current === 0) {
+          put('chongtham', W * 0.25, H * 0.9, H * 0.56);
+          if (p < 1) put('rulo', tip[0], tip[1], W / 8 * 1.9, 0.47, 0.1);
+        }
+      }
+
+      // 2. Bay răng cưa trét keo, gạch đặt theo sau
+      const laying = at(1) < 0 ? -1 : clamp(at(1) / TILE) * 2.3;
+      if (laying >= 0) {
+        glue(0, laying);
+        if (laying > 1) glue(1, laying - 1);
+        if (current === 1) {
+          const lane = laying < 1 ? 0 : 1;
+          const second = laying > 1.02;
+          put('baokeo', W * 0.89, H * (second ? 0.47 : 0.95), H * 0.42);
+          if (laying < 2.02) {
+            const x = clamp(laying - lane) * W;
+            put('bay', x, H * (0.25 + lane / 2) + Math.sin(t / 90) * 2, H * 0.5, 0.06, 0.5);
+          }
+        }
+      }
+      tiles.forEach((tile, i) => {
+        const c = i % 8, r = Math.floor(i / 8);
+        tile.classList.toggle('off', laying < (r >> 1) + 0.24 + (c + (r % 2) * 0.4) / 8 * 0.95);
+      });
+
+      // 3. Trộn nước Ceramic với bột, rồi dùng bàn chà đẩy ron vào khe
+      const ron = at(2);
+      if (ron >= 0) {
+        const time = ron - MIX, color = ronColor(2, time - GROUT);
+        const tip = grout(time / GROUT, color.code);
+        if (current === 2) {
+          const bucketH = H * 0.5, floor = H * 0.95, mouth = floor - bucketH * 0.66;
+          const wet = smooth(t / 350) * smooth((1250 - t) / 300);
+          const dry = smooth((t - 1200) / 350) * smooth((2350 - t) / 300);
+          const stir = t > 2100 && time < 0 ? Math.sin(t / 45) * 1.6 : 0;
+          put('xo', W * 0.755 + stir, floor, bucketH);
+          // Rót từ hai bên, xong thì đặt xuống cạnh xô
+          const lift = 1 - smooth((t - 2100) / 400);
+          const bagY = floor - H * 0.37 * lift, jugY = floor - H * 0.5 * lift;
+          put('tuiron', W * 0.58, bagY, H * 0.42, 0.5, 1, 66 * dry);
+          put('nuoc', W * (0.915 + 0.04 * lift), jugY, H * 0.38, 0.5, 1, -66 * wet);
+          // Miệng bình và miệng túi khi đã nghiêng, tính từ đáy
+          pour(water, wet > 0.85, W * 0.955 - H * 0.385, jugY - H * 0.07, mouth, H * 0.035);
+          pour(powder, dry > 0.85, W * 0.58 + H * 0.375, bagY - H * 0.15, mouth, H * 0.05);
+          if (time > 0 && time < GROUT) put('bancha', tip[0], tip[1] + Math.sin(t / 70) * H * 0.03, H * 0.27, 0.5, 0.62);
+          zoneText(1, time < 0 ? 'Nước trộn ron Ceramic' : null);
+          zoneText(0, time > 0 ? color : null);
+        }
+        showPalette(0, current === 2 && time >= GROUT, color);
+      } else {
+        showPalette(0, false);
+      }
+      if (current !== 2) {
+        pour(water, false, 0, 0, 0, 0);
+        pour(powder, false, 0, 0, 0, 0);
+        if (current !== 3 || t >= PREP) label(zones[0]);
+        if (current !== 3) label(zones[1]);
+      }
+
+      // 4. Súng bơm Epoxy chạy dọc từng khe
+      const epoxy = at(3);
+      if (epoxy >= 0) {
+        const time = epoxy - PREP, color = ronColor(3, time - INJECT);
+        const tip = inject(time / INJECT, color.code);
+        if (time < 0) prepare(epoxy);
+        else if (time < INJECT) gun(tip[0], tip[1], H * GUN);
+        else {
+          const back = smooth((time - INJECT) / 500);
+          gun(mix(tip[0], W * 0.4, back), mix(tip[1], H * 0.93, back), H * GUN);
+        }
+        zoneText(1, time < 0 ? null : color);
+        showPalette(1, time >= INJECT, color);
+      } else {
+        showPalette(1, false);
+      }
+
+      before.forEach((name) => { if (!shown.has(name)) items[name].el.classList.remove('on'); });
+      steps.forEach((step, i) => {
+        step.classList.toggle('on', i === current);
+        step.style.setProperty('--done', i < current ? 1 : i === current ? clamp(t / TIMES[i]) : 0);
+      });
+    }
+
+    function zoneText(i, value) {
+      if (value && value.name) {
+        zones[i].querySelector('i').style.background = value.code;
+        label(zones[i], value.name, true);
+      } else {
+        label(zones[i], value);
+      }
+    }
+
+    function showPalette(i, on, color) {
+      palettes[i].el.classList.toggle('on', on);
+      if (on) palettes[i].items.forEach((item) => item.classList.toggle('on', item.dataset.name === color.name));
+    }
+
+    let step = 0, elapsed = 0, last = 0, frame = 0, visible = false;
+
+    function run(now) {
+      // Vừa quay lại trang thì không nhảy cóc
+      elapsed += Math.min(now - last, 60);
+      last = now;
+      if (elapsed > TIMES[step] + (step === 3 ? END_PAUSE : PAUSE)) {
+        step = (step + 1) % 4;
+        elapsed = 0;
+      }
+      draw(step, Math.min(elapsed, TIMES[step]));
+      frame = requestAnimationFrame(run);
+    }
+
+    function update() {
+      cancelAnimationFrame(frame);
+      if (visible) {
+        last = performance.now();
+        frame = requestAnimationFrame(run);
+      }
+    }
+
+    const still = !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    steps.forEach((button, i) => button.addEventListener('click', () => {
+      step = i;
+      elapsed = still ? TIMES[i] : 0;
+      draw(step, elapsed);
+    }));
+
+    if (still) {
+      step = 3;
+      elapsed = TIMES[3];
+    }
+    resize();
+    draw(step, elapsed);
+    window.addEventListener('resize', () => {
+      resize();
+      draw(step, Math.min(elapsed, TIMES[step]));
+    });
+    if (!still) {
+      new IntersectionObserver((entries) => {
+        visible = entries[entries.length - 1].isIntersecting;
+        update();
+      }, { threshold: 0.3 }).observe(scene);
+    }
+  })();
+</script>
