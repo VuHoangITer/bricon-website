@@ -53,7 +53,18 @@
         {# Sản phẩm đứng cạnh chỗ đang làm #}
         <img class="consult-item" data-item="chongtham" src="{{ asset_url('img/thung-chong-tham.webp') }}" width="174" height="216" alt="" />
         <img class="consult-item" data-item="baokeo" src="{{ asset_url('img/bao-dan-gach-vang.webp') }}" width="136" height="216" alt="" />
-        <img class="consult-item" data-item="xo" src="{{ asset_url('img/dc-xo-tron.webp') }}" width="332" height="270" alt="" />
+        <img class="consult-item" data-item="xo" src="{{ asset_url('img/dc-xo.webp') }}" width="250" height="203" alt="" />
+        {# Hồ ron trong xô, xoáy tròn khi khuấy #}
+        <svg class="consult-item" data-item="ho" viewBox="0 0 200 52" width="200" height="52">
+          <ellipse cx="100" cy="26" rx="100" ry="26" fill="currentColor" />
+          <g transform="translate(100 26) scale(1 .26)">
+            <g class="consult-swirl" fill="none" stroke="#5b5346" stroke-opacity="0.38" stroke-width="7" stroke-linecap="round">
+              <path d="M-78 0a78 78 0 0 1 78-78M78 0a78 78 0 0 1-78 78M-48 14a50 50 0 0 1 40-63M48-14a50 50 0 0 1-40 63" />
+              <path class="consult-lumps" d="M-40-40h1M50-46h1M-62 34h1M30 56h1M66 20h1M-14 44h1M8-66h1" stroke="#f7f4ec" stroke-opacity="1" stroke-width="24" />
+            </g>
+          </g>
+        </svg>
+        <img class="consult-item" data-item="khuay" src="{{ asset_url('img/dc-may-khuay.webp') }}" width="171" height="300" alt="" />
         <i class="consult-pour consult-pour-water"></i>
         <i class="consult-pour consult-pour-powder"></i>
         <img class="consult-item" data-item="nuoc" src="{{ asset_url('img/nuoc-tron-ron.webp') }}" width="164" height="216" alt="" />
@@ -371,6 +382,23 @@
     clip-path: inset(0 0 var(--hide, 0));
   }
 
+  .consult-item[data-item='ho'] {
+    filter: none;
+  }
+
+  /* Phần máy khuấy chìm dưới mặt hồ */
+  .consult-item[data-item='khuay'] {
+    clip-path: inset(-10% -10% var(--dip, 0));
+  }
+
+  .consult-swirl {
+    transform: rotate(var(--spin, 0deg));
+  }
+
+  .consult-lumps {
+    opacity: var(--lumps, 0);
+  }
+
   .consult-blob {
     transform-origin: 76px 32px;
     transform: scale(var(--blob, 0));
@@ -627,8 +655,8 @@
 
     // Thời gian từng bước, tính bằng mili giây
     const ROLL = 3400;                              // lăn chống thấm
-    const TILE = 5000;                              // trét keo và lát gạch
-    const MIX = 2600, GROUT = 3200;          // trộn ron, chà ron
+    const TILE = 5500, BACK = 0.25;                              // trét keo và lát gạch
+    const MIX = 5200, GROUT = 3200;                 // đổ và khuấy ron, chà ron
     const PREP = 6200, INJECT = 4600;               // chuẩn bị súng, bơm epoxy
     const COLOR = 800;                              // mỗi màu khi khoe bảng màu
     const PAUSE = 700, END_PAUSE = 1800;
@@ -656,15 +684,33 @@
     function put(name, x, y, height, ax = 0.5, ay = 1, angle = 0) {
       const item = items[name], w = height * item.ratio;
       item.el.classList.add('on');
-      item.el.style.height = height + 'px';
-      item.el.style.transformOrigin = `${ax * 100}% ${ay * 100}%`;
-      item.el.style.transform = `translate(${x - ax * w}px, ${y - ay * height}px) rotate(${angle}deg)`;
+      set(item.el, 'height', height.toFixed(1) + 'px');
+      set(item.el, 'transform-origin', `${ax * 100}% ${ay * 100}%`);
+      set(item.el, 'transform', `translate(${(x - ax * w).toFixed(1)}px, ${(y - ay * height).toFixed(1)}px) rotate(${angle.toFixed(1)}deg)`);
       shown.add(name);
     }
+
+    // Chỉ ghi khi giá trị đổi, cho nhẹ máy
+    const written = new Map();
+    function set(el, name, value) {
+      let old = written.get(el);
+      if (!old) written.set(el, old = {});
+      if (old[name] === value) return;
+      old[name] = value;
+      el.style.setProperty(name, value);
+    }
     let shown = new Set();
+    let dirty = true, painted = '';
 
     // Đi dọc các đoạn thẳng [x1, y1, x2, y2] tới tỉ lệ p, vẽ phần đã đi, trả về vị trí đầu dụng cụ
-    function trace(segments, p, width, color, cap = 'butt') {
+    // Giữa hai đường thì dụng cụ lướt qua chứ không nhảy, đoạn lướt không để lại vệt
+    function trace(lines, p, width, color, cap = 'butt') {
+      const segments = [];
+      lines.forEach((line, i) => {
+        const from = lines[i - 1];
+        if (from) segments.push([from[2], from[3], line[0], line[1], true]);
+        segments.push(line);
+      });
       const lengths = segments.map((s) => Math.hypot(s[2] - s[0], s[3] - s[1]));
       let left = lengths.reduce((a, b) => a + b, 0) * clamp(p);
       let tip = [segments[0][0], segments[0][1]];
@@ -673,13 +719,14 @@
       ctx.lineCap = cap;
       for (let i = 0; i < segments.length && left > 0; i++) {
         const [x1, y1, x2, y2] = segments[i];
-        const k = Math.min(1, left / lengths[i]);
+        const k = lengths[i] ? Math.min(1, left / lengths[i]) : 1;
         tip = [x1 + (x2 - x1) * k, y1 + (y2 - y1) * k];
+        left -= lengths[i];
+        if (segments[i][4] || !dirty) continue;
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(tip[0], tip[1]);
         ctx.stroke();
-        left -= lengths[i];
       }
       return tip;
     }
@@ -705,6 +752,7 @@
 
     // Vệt keo nằm ngang do bay răng cưa kéo từ trái sang, hai lượt
     function glue(lane, p) {
+      if (!dirty) return;
       const top = lane * H / 2, right = W * clamp(p);
       ctx.fillStyle = '#b6b8ba';
       ctx.fillRect(0, top, right, H / 2);
@@ -757,10 +805,11 @@
     }
 
     function pour(el, on, x, top, bottom, width) {
-      el.style.opacity = on ? 1 : 0;
-      el.style.width = width + 'px';
-      el.style.height = Math.max(0, bottom - top) + 'px';
-      el.style.transform = `translate(${x - width / 2}px, ${top}px)`;
+      set(el, 'opacity', on ? 1 : 0);
+      if (!on) return;
+      set(el, 'width', width.toFixed(1) + 'px');
+      set(el, 'height', Math.max(0, bottom - top).toFixed(1) + 'px');
+      set(el, 'transform', `translate(${(x - width / 2).toFixed(1)}px, ${top.toFixed(1)}px)`);
     }
 
     const mix = (a, b, k) => a + (b - a) * k;
@@ -772,7 +821,7 @@
     function gun(x, y, size) {
       put('sung', x, y, size, 0.99, 0.994);
       put('lap', x, y, size * LAP, 0.5, 0, DOCK);
-      items.lap.el.style.setProperty('--hide', 0);
+      set(items.lap.el, '--hide', 0);
     }
 
     // Cắt đầu vòi, lắp vòi trộn, đặt vào súng, bỏ đoạn keo đầu rồi đưa súng vào khe
@@ -785,14 +834,14 @@
       if (t < NOZZLE) {
         const sliced = smooth((t - 800) / 500);
         put('chai', x, bottom, chaiH);
-        items.chai.el.style.setProperty('--cut', sliced > 0 ? '7%' : '-20%');
+        set(items.chai.el, '--cut', sliced > 0 ? '7%' : '-20%');
         if (t < CUT) {
           // Đầu chai rơi sang trái khi dao đi qua
           put('dauchai', x - H * 0.3 * sliced, bottom + H * 0.5 * sliced * sliced, chaiH, 0.5, 1, -50 * sliced);
           put('dao', mix(W * 0.46, x - W * 0.03, smooth((t - 250) / 850)), top + chaiH * 0.07, H * 0.12, 0, 0.6);
         } else {
           put('lap', x, bottom - H * 0.35 * (1 - smooth((t - CUT) / 800)), lapH, 0.5, 1);
-          items.lap.el.style.setProperty('--hide', '66%');
+          set(items.lap.el, '--hide', '66%');
         }
         label(zones[0], t < CUT ? 'Cắt đầu vòi' : 'Lắp vòi trộn');
       } else if (t < LOAD) {
@@ -802,15 +851,35 @@
         const endX = tipX - Math.sin(rad) * lapH / 2, endY = tipY + Math.cos(rad) * lapH / 2;
         if (slide < 1) put('sung', tipX - H * 0.45 * slide, tipY - H * 0.7 * slide, big, 0.99, 0.994);
         put('lap', mix(x, endX, k), mix(bottom - lapH / 2, endY, k), lapH, 0.5, 0.5, DOCK * k);
-        items.lap.el.style.setProperty('--hide', 0);
+        set(items.lap.el, '--hide', 0);
         label(zones[0], 'Gắn vào súng');
       } else {
         const squeeze = smooth((t - LOAD - 250) / 1000), go = smooth((t - PURGE) / (PREP - PURGE));
         if (go < 0.4) put('giay', tipX, H * 0.93, H * 0.17, 0.5, 0.5);
-        items.giay.el.style.setProperty('--blob', squeeze);
+        set(items.giay.el, '--blob', squeeze);
         const push = squeeze > 0 && squeeze < 1 ? Math.sin(t / 60) * H * 0.006 : 0;
         gun(mix(tipX, W / 2 - gap / 2, go), mix(tipY, H, go) + push, H * mix(0.84, GUN, go));
         label(zones[0], 'Bỏ đoạn keo đầu');
+      }
+    }
+
+    // Mặt hồ ron trong xô và máy khuấy. Đổ xong thì hạ máy xuống quậy tới khi hết vón
+    function stir(t, x, y, bucketH, color) {
+      const START = 2850, END = 4700;
+      const paste = codes[0][RON[2][0]], turn = clamp(t - START, 0, END - START) / 1000;
+      if (t > 550) {
+        put('ho', x, y, bucketH * 0.25, 0.5, 0.5);
+        const powdered = smooth((t - 1600) / 700), mixed = smooth((t - START) / 1300);
+        set(items.ho.el, 'color', t > END ? color.code : mixed > 0 ? mixColor('#d8d2c4', paste, mixed) : mixColor('#cfe8f4', '#d8d2c4', powdered));
+        set(items.ho.el, '--spin', (turn * 400).toFixed(0) + 'deg');
+        set(items.ho.el, '--lumps', (powdered * (1 - mixed)).toFixed(2));
+      }
+      const dip = smooth((t - 2350) / 480) * smooth((5150 - t) / 420);
+      if (dip > 0) {
+        const size = H * 0.58, a = turn * 8, sway = smooth(turn * 3) * smooth((END - t) / 300);
+        const low = y + size * 0.2 * dip - H * 0.3 * (1 - dip) + Math.sin(a) * bucketH * 0.035 * sway;
+        put('khuay', x + Math.cos(a) * bucketH * 0.19 * sway, low, size, 0.856, 1, Math.cos(a) * 3 * sway);
+        set(items.khuay.el, '--dip', (Math.max(0, low - y) / size * 100).toFixed(1) + '%');
       }
     }
 
@@ -820,7 +889,13 @@
       const at = (i) => (i < current ? 1e6 : i === current ? t : -1);
       const before = shown;
       shown = new Set();
-      ctx.clearRect(0, 0, W, H);
+      // Lớp vẽ nền chỉ vẽ lại khi có gì đổi, cho nhẹ máy
+      const ronTime = at(2) - MIX, epoxyTime = at(3) - PREP;
+      const key = [W, H, clamp(at(0) / ROLL), clamp(at(1) / TILE), at(1) < 0, clamp(ronTime / GROUT), at(2) < 0 || ronColor(2, ronTime - GROUT).code,
+        clamp(epoxyTime / INJECT), at(3) < 0 || ronColor(3, epoxyTime - INJECT).code].join();
+      dirty = key !== painted;
+      painted = key;
+      if (dirty) ctx.clearRect(0, 0, W, H);
 
       // 1. Lăn chống thấm nửa bên phải
       if (at(0) >= 0) {
@@ -833,23 +908,23 @@
       }
 
       // 2. Bay răng cưa trét keo, gạch đặt theo sau
-      const laying = at(1) < 0 ? -1 : clamp(at(1) / TILE) * 2.3;
+      // Hàng trên từ 0 tới 1, bay quay về đầu hàng dưới trong khoảng BACK, rồi hàng dưới
+      const laying = at(1) < 0 ? -1 : clamp(at(1) / TILE) * (2.3 + BACK);
       if (laying >= 0) {
         glue(0, laying);
-        if (laying > 1) glue(1, laying - 1);
+        if (laying > 1 + BACK) glue(1, laying - 1 - BACK);
         if (current === 1) {
-          const lane = laying < 1 ? 0 : 1;
-          const second = laying > 1.02;
-          put('baokeo', W * 0.89, H * (second ? 0.47 : 0.95), H * 0.42);
-          if (laying < 2.02) {
-            const x = clamp(laying - lane) * W;
-            put('bay', x, H * (0.25 + lane / 2) + Math.sin(t / 90) * 2, H * 0.5, 0.06, 0.5);
+          const back = smooth((laying - 1) / BACK);
+          put('baokeo', W * 0.89, H * mix(0.95, 0.47, back), H * 0.42);
+          if (laying < 2.02 + BACK) {
+            const x = laying < 1 ? laying : laying < 1 + BACK ? 1 - back : clamp(laying - 1 - BACK);
+            put('bay', x * W, H * (0.25 + back / 2) + Math.sin(t / 90) * 2, H * 0.5, 0.06, 0.5);
           }
         }
       }
       tiles.forEach((tile, i) => {
         const c = i % 8, r = Math.floor(i / 8);
-        tile.classList.toggle('off', laying < (r >> 1) + 0.24 + (c + (r % 2) * 0.4) / 8 * 0.95);
+        tile.classList.toggle('off', laying < (r >> 1) * (1 + BACK) + 0.24 + (c + (r % 2) * 0.4) / 8 * 0.95);
       });
 
       // 3. Trộn nước Ceramic với bột, rồi dùng bàn chà đẩy ron vào khe
@@ -858,21 +933,21 @@
         const time = ron - MIX, color = ronColor(2, time - GROUT);
         const tip = grout(time / GROUT, color.code);
         if (current === 2) {
-          const bucketH = H * 0.5, floor = H * 0.95, mouth = floor - bucketH * 0.66;
+          const bucketH = H * 0.38, floor = H * 0.95, mouth = floor - bucketH * 0.72;
           const wet = smooth(t / 350) * smooth((1250 - t) / 300);
           const dry = smooth((t - 1200) / 350) * smooth((2350 - t) / 300);
-          const stir = t > 2100 && time < 0 ? Math.sin(t / 45) * 1.6 : 0;
-          put('xo', W * 0.755 + stir, floor, bucketH);
+          put('xo', W * 0.76, floor, bucketH);
+          stir(t, W * 0.76, floor - bucketH * 0.755, bucketH, color);
           // Rót từ hai bên, xong thì đặt xuống cạnh xô
           const lift = 1 - smooth((t - 2100) / 400);
           const bagY = floor - H * 0.37 * lift, jugY = floor - H * 0.5 * lift;
-          put('tuiron', W * 0.58, bagY, H * 0.42, 0.5, 1, 66 * dry);
-          put('nuoc', W * (0.915 + 0.04 * lift), jugY, H * 0.38, 0.5, 1, -66 * wet);
+          put('tuiron', W * (0.575 + 0.005 * lift), bagY, H * 0.42, 0.5, 1, 66 * dry);
+          put('nuoc', W * (0.935 + 0.02 * lift), jugY, H * 0.38, 0.5, 1, -66 * wet);
           // Miệng bình và miệng túi khi đã nghiêng, tính từ đáy
           pour(water, wet > 0.85, W * 0.955 - H * 0.385, jugY - H * 0.07, mouth, H * 0.035);
           pour(powder, dry > 0.85, W * 0.58 + H * 0.375, bagY - H * 0.15, mouth, H * 0.05);
           if (time > 0 && time < GROUT) put('bancha', tip[0], tip[1] + Math.sin(t / 70) * H * 0.03, H * 0.27, 0.5, 0.62);
-          zoneText(1, time < 0 ? 'Nước trộn ron Ceramic' : null);
+          zoneText(1, t < 2450 ? 'Nước trộn ron Ceramic' : time < 0 ? 'Khuấy đều' : null);
           zoneText(0, time > 0 ? color : null);
         }
         showPalette(0, current === 2 && time >= GROUT, color);
@@ -906,7 +981,7 @@
       before.forEach((name) => { if (!shown.has(name)) items[name].el.classList.remove('on'); });
       steps.forEach((step, i) => {
         step.classList.toggle('on', i === current);
-        step.style.setProperty('--done', i < current ? 1 : i === current ? clamp(t / TIMES[i]) : 0);
+        set(step, '--done', i < current ? 1 : i === current ? clamp(t / TIMES[i]) : 0);
       });
     }
 
@@ -927,6 +1002,7 @@
     let step = 0, elapsed = 0, last = 0, frame = 0, visible = false;
 
     function run(now) {
+      frame = requestAnimationFrame(run);
       // Vừa quay lại trang thì không nhảy cóc
       elapsed += Math.min(now - last, 60);
       last = now;
@@ -935,7 +1011,6 @@
         elapsed = 0;
       }
       draw(step, Math.min(elapsed, TIMES[step]));
-      frame = requestAnimationFrame(run);
     }
 
     function update() {
