@@ -127,7 +127,9 @@ class Blog(db.Model):
         """Publish bài viết"""
         self.status = 'published'
         self.is_active = True
-        self.published_at = datetime.utcnow()
+        # Giữ thời gian đăng lần đầu, sửa bài rồi lưu lại không làm đổi
+        if not self.published_at:
+            self.published_at = datetime.utcnow()
 
     def schedule(self, scheduled_time):
         """Lên lịch bài viết"""
