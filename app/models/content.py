@@ -3,6 +3,23 @@ from datetime import datetime
 
 
 # ==================== BLOG MODEL ====================
+# Chuyên mục tin tức: mã trên địa chỉ -> (tên, mô tả cho Google)
+BLOG_TOPICS = {
+    'ky-thuat-thi-cong': (
+        'Kỹ thuật thi công',
+        'Hướng dẫn dán gạch, chà ron và chống thấm đúng kỹ thuật: các bước làm, định mức, lỗi thường gặp và cách xử lý.'),
+    'chon-keo-phoi-mau': (
+        'Chọn keo & phối màu',
+        'Cách chọn keo dán gạch, keo chà ron hợp với từng loại gạch, từng khu vực và gợi ý phối màu ron với màu gạch.'),
+    'san-pham': (
+        'Sản phẩm',
+        'Bài giới thiệu keo dán gạch, keo chà ron, chống thấm, sơn và keo trám Bricon: ưu điểm, ứng dụng, cách dùng.'),
+    'khuyen-mai-thong-bao': (
+        'Khuyến mãi & thông báo',
+        'Chương trình ưu đãi, thay đổi bao bì, quy cách đóng gói và các thông báo mới từ Bricon Việt Nam.'),
+}
+
+
 class Blog(db.Model):
     """Model tin tức / blog với SEO optimization & Scheduled Publishing"""
     __tablename__ = 'blogs'
@@ -15,6 +32,7 @@ class Blog(db.Model):
     image = db.Column(db.String(255))
     author_id = db.Column(db.Integer, db.ForeignKey('users.id'))
     author = db.Column(db.String(100))
+    topic = db.Column(db.String(40), index=True)  # Mã chuyên mục trong BLOG_TOPICS
     is_featured = db.Column(db.Boolean, default=False)
     is_active = db.Column(db.Boolean, default=True)
     views = db.Column(db.Integer, default=0)
@@ -43,6 +61,11 @@ class Blog(db.Model):
 
     def __repr__(self):
         return f'<Blog {self.title} [{self.status}]>'
+
+    @property
+    def topic_name(self):
+        """Tên chuyên mục, rỗng nếu chưa chọn"""
+        return BLOG_TOPICS[self.topic][0] if self.topic in BLOG_TOPICS else ''
 
     @property
     def created_at_vn(self):

@@ -1,17 +1,28 @@
-from flask import render_template, request, redirect, url_for
+from flask import abort, render_template, request, redirect, url_for
 from app.main import main_bp
 from app.main.view_counter import count_view
-from app.models.content import Blog, FAQ
+from app.models.content import BLOG_TOPICS, Blog, FAQ
 from app.models.settings import get_setting
-from sqlalchemy import or_
+from sqlalchemy import case, or_
 from sqlalchemy.orm import joinedload, load_only
 from app.models.features import feature_required
 
 
+# Bài đã xóa: link cũ tự chuyển sang trang thay thế (endpoint, slug)
+MOVED_BLOGS = {
+    'vinhomes-golden-river-ba-son-du-an-tin-dung-keo-dan-gach-keo-cha-ron-tu-bricon':
+        ('main.project_detail', 'vinhomes-golden-river-ba-son'),
+}
+
+
 @main_bp.route('/tin-tuc')
+@main_bp.route('/tin-tuc/chuyen-muc/<category_slug>')
 @feature_required('blogs')
-def blog():
-    """Trang danh sách blog"""
+def blog(category_slug=None):
+    """Trang danh sách blog, có thể lọc theo chuyên mục"""
+    if category_slug and category_slug not in BLOG_TOPICS:
+        abort(404)
+
     page = request.args.get('page', 1, type=int)
     search = request.args.get('search', '')
 
@@ -21,11 +32,15 @@ def blog():
         joinedload(Blog.author_obj),
         load_only(
             Blog.id, Blog.slug, Blog.title, Blog.excerpt, Blog.image,
-            Blog.created_at, Blog.updated_at, Blog.views, Blog.author, Blog.is_featured
+            Blog.created_at, Blog.updated_at, Blog.views, Blog.author, Blog.is_featured,
+            Blog.topic
         )
     )
              .filter_by(is_active=True)
              )
+
+    if category_slug:
+        query = query.filter_by(topic=category_slug)
 
     # Search
     if search:
@@ -61,6 +76,7 @@ def blog():
                            blogs=blogs,
                            pagination=pagination,
                            featured_blogs=featured_blogs,
+                           current_topic=category_slug,
                            current_search=search)
 
 
@@ -71,16 +87,21 @@ def blog_detail(slug):
     blog = (Blog.query
             .options(joinedload(Blog.author_obj))
             .filter_by(slug=slug, is_active=True)
-            ).first_or_404()
+            ).first()
+    if blog is None:
+        if slug in MOVED_BLOGS:
+            endpoint, new_slug = MOVED_BLOGS[slug]
+            return redirect(url_for(endpoint, slug=new_slug), code=301)
+        abort(404)
 
     # Tăng lượt xem
     count_view(blog, Blog.views)
 
-    # Bài viết liên quan (cùng category hoặc mới nhất)
+    # Bài viết liên quan: ưu tiên cùng chuyên mục, thiếu thì lấy bài mới nhất
     related_blogs = (Blog.query
                      .options(load_only(Blog.slug, Blog.title, Blog.created_at, Blog.image))
                      .filter(Blog.id != blog.id, Blog.is_active == True)
-                     .order_by(Blog.created_at.desc())
+                     .order_by(case((Blog.topic == blog.topic, 0), else_=1), Blog.created_at.desc())
                      ).limit(2).all()
 
     # ===== THÊM PHẦN NÀY: Tin tức nổi bật cho sidebar =====

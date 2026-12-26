@@ -374,9 +374,16 @@
               {% if is_feature_enabled('blogs') %}
               <li>
                 <a class="dropdown-item" href="{{ url_for('main.blog') }}">
-                  <i class="bi bi-journal-text"></i>Kiến Thức Thi Công
+                  <i class="bi bi-journal-text"></i>Tất Cả Tin Tức
                 </a>
               </li>
+              {% for key, icon in [('ky-thuat-thi-cong', 'tools'), ('chon-keo-phoi-mau', 'palette'), ('san-pham', 'box-seam'), ('khuyen-mai-thong-bao', 'megaphone')] %}
+              <li>
+                <a class="dropdown-item" href="{{ url_for('main.blog', category_slug=key) }}">
+                  <i class="bi bi-{{ icon }}"></i>{{ blog_topics[key][0]|title }}
+                </a>
+              </li>
+              {% endfor %}
               {% endif %}
               {% if is_feature_enabled('faqs') %}
               <li>

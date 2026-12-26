@@ -32,7 +32,15 @@
                             {% if form.slug.errors %}
                                 <div class="text-danger small mt-1">{{ form.slug.errors[0] }}</div>
                             {% endif %}
-                            <small class="text-muted">Tự động từ tiêu đề</small>
+                            <small class="text-muted">{% if blog %}Bài đã có link, không nên đổi{% else %}Tự động từ tiêu đề{% endif %}</small>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="topic">Chuyên mục *</label>
+                            {{ form.topic(class="form-select") }}
+                            {% if form.topic.errors %}
+                                <div class="text-danger small mt-1">{{ form.topic.errors[0] }}</div>
+                            {% endif %}
                         </div>
 
                         <div class="col-12">
@@ -129,7 +137,8 @@
 
 {% block extra_js %}
 <script>
-// Auto-generate slug from title
+{% if not blog %}
+// Tạo link từ tiêu đề, chỉ khi thêm bài mới. Sửa bài cũ thì giữ nguyên link để không hỏng link trên Google
 document.querySelector('input[name="title"]').addEventListener('input', function(e) {
     const slug = e.target.value
         .toLowerCase()
@@ -141,6 +150,7 @@ document.querySelector('input[name="title"]').addEventListener('input', function
         .replace(/-+/g, '-');
     document.querySelector('input[name="slug"]').value = slug;
 });
+{% endif %}
 
 // ==================== PUBLISH MODE HANDLER ====================
 const publishModeSelect = document.getElementById('publishMode');

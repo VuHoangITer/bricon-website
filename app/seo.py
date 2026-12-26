@@ -129,7 +129,7 @@ def build_sitemap():
     """Sitemap luôn mới: đọc thẳng từ database mỗi lần được gọi"""
     from app import db
     from app.main.routes.home import get_available_policies
-    from app.models.content import Blog
+    from app.models.content import BLOG_TOPICS, Blog
     from app.models.features import is_feature_enabled
     from app.models.job import Job
     from app.models.media import Project
@@ -153,6 +153,9 @@ def build_sitemap():
         slugs = db.session.query(Category.slug).filter(Category.is_active.is_(True)).order_by(Category.id)
         entries += [(site_url('main.products', category_slug=slug), None) for (slug,) in slugs]
     add('blogs', 'main.blog', 'main.blog_detail', Blog)
+    if is_feature_enabled('blogs'):
+        used = {topic for (topic,) in db.session.query(Blog.topic).filter(Blog.is_active.is_(True)).distinct()}
+        entries += [(site_url('main.blog', category_slug=topic), None) for topic in BLOG_TOPICS if topic in used]
     add('projects', 'main.projects', 'main.project_detail', Project)
     add('careers', 'main.careers', 'main.job_detail', Job)
 
@@ -186,6 +189,8 @@ def init_app(app):
     app.add_template_filter(jsonld)
     app.add_template_filter(meta_text)
     app.add_template_filter(first_paragraph)
+    from app.models.content import BLOG_TOPICS
+    app.add_template_global(BLOG_TOPICS, 'blog_topics')
     app.add_template_global(asset_url)
     app.add_template_global(site_url)
     app.add_template_global(absolute_url)

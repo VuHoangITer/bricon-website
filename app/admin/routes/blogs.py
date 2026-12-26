@@ -1,6 +1,6 @@
 from flask import render_template, request, flash, redirect, url_for, jsonify
 from app import db
-from app.models.content import Blog
+from app.models.content import BLOG_TOPICS, Blog
 from app.forms.content import BlogForm
 from app.decorators import permission_required
 from app.admin import admin_bp
@@ -25,7 +25,15 @@ def blogs():
     page = request.args.get('page', 1, type=int)
     status_filter = request.args.get('status', 'all')
 
+    topic_filter = request.args.get('topic', '')
+
     query = Blog.query
+
+    # Filter theo chuyên mục ('none' = chưa chọn)
+    if topic_filter == 'none':
+        query = query.filter(Blog.topic.is_(None))
+    elif topic_filter in BLOG_TOPICS:
+        query = query.filter_by(topic=topic_filter)
 
     # Filter theo status
     if status_filter != 'all':
@@ -46,6 +54,8 @@ def blogs():
     return render_template('admin/tin_tuc/blogs.html',
                            blogs=blogs,
                            status_filter=status_filter,
+                           topic_filter=topic_filter,
+                           topics=BLOG_TOPICS,
                            stats=stats)
 
 
@@ -62,6 +72,7 @@ def add_blog():
         blog = Blog(
             title=form.title.data,
             slug=form.slug.data,
+            topic=form.topic.data,
             excerpt=form.excerpt.data,
             content=form.content.data,
             image=image_path,
@@ -152,6 +163,7 @@ def edit_blog(id):
 
         blog.title = form.title.data
         blog.slug = form.slug.data
+        blog.topic = form.topic.data
         blog.excerpt = form.excerpt.data
         blog.content = form.content.data
         blog.author = form.author.data

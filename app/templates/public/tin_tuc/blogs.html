@@ -2,10 +2,11 @@
 
 {% block meta_robots %}{% if current_search %}noindex, follow{% else %}{{ super() }}{% endif %}{% endblock %}
 
-{% block title %}Tin tức{{ page_suffix() }} - {{ get_setting('website_name', 'BRICON VIỆT NAM') }}{% endblock %}
+{% set topic = blog_topics[current_topic] if current_topic else None %}
+{% block title %}{{ topic[0] if topic else 'Tin tức' }}{{ page_suffix() }} - {{ get_setting('website_name', 'BRICON VIỆT NAM') }}{% endblock %}
 
 {% block meta_description %}
-   {{ get_setting('blog_meta_description', '') }}
+   {{ topic[1] if topic else get_setting('blog_meta_description', '') }}
 {% endblock %}
 
 {% block content %}
@@ -17,7 +18,12 @@
         <li class="breadcrumb-item">
           <a href="{{ url_for('main.index') }}">Trang chủ</a>
         </li>
-        <li class="breadcrumb-item active" aria-current="page">Tin tức</li>
+        {% if topic %}
+        <li class="breadcrumb-item">
+          <a href="{{ url_for('main.blog') }}">Tin tức</a>
+        </li>
+        {% endif %}
+        <li class="breadcrumb-item active" aria-current="page">{{ topic[0] if topic else 'Tin tức' }}</li>
       </ol>
     </nav>
   </div>
@@ -26,14 +32,21 @@
 <!-- ==================== BLOG LIST ==================== -->
 <section class="py-5">
   <div class="container">
-    <h1 class="fs-4 fw-semibold mb-4">
-      Tin tức
+    <h1 class="fs-4 fw-semibold mb-3">
+      {{ topic[0] if topic else 'Tin tức' }}
     </h1>
+    <nav class="blog-topics mb-4" aria-label="Chuyên mục tin tức">
+      <a href="{{ url_for('main.blog') }}" {% if not topic %}class="active" aria-current="page"{% endif %}>Tất cả</a>
+      {% for key, info in blog_topics.items() %}
+      <a href="{{ url_for('main.blog', category_slug=key) }}" {% if key == current_topic %}class="active" aria-current="page"{% endif %}>{{ info[0] }}</a>
+      {% endfor %}
+    </nav>
     <div class="row">
       <!-- Blog Grid  -->
       <div class="col-lg-9 order-lg-1 order-1">
         {% if blogs %}
         <div class="row g-4">
+          {% set show_topic = not topic %}
           {% for blog in blogs %}
             {% include 'components/card_blog.html' with context %}
           {% endfor %}
@@ -41,7 +54,7 @@
 
         <!-- Pagination -->
         {% set endpoint = 'main.blog' %}
-        {% set category_slug = None %}
+        {% set category_slug = current_topic %}
         {% set search = request.args.get('search', '') %}
         {% set sort = None %}
         {% include 'components/pagination.html' with context %}
@@ -127,14 +140,61 @@
 {% if blogs %}
 {% set ld_items = [] %}
 {% for x in blogs %}{% set _ = ld_items.append((x.title, site_url('main.blog_detail', slug=x.slug))) %}{% endfor %}
-<script type="application/ld+json">{{ item_list_ld('Tin tức ' ~ get_setting('website_name', 'BRICON VIỆT NAM'), ld_items)|jsonld }}</script>
+<script type="application/ld+json">{{ item_list_ld((topic[0] if topic else 'Tin tức') ~ ' ' ~ get_setting('website_name', 'BRICON VIỆT NAM'), ld_items)|jsonld }}</script>
 {% endif %}
 
 <!-- ==================== SCHEMA.ORG - BREADCRUMB ==================== -->
-<script type="application/ld+json">{{ breadcrumb_ld(('Tin tức', site_url('main.blog')))|jsonld }}</script>
+<script type="application/ld+json">{{ (breadcrumb_ld(('Tin tức', site_url('main.blog')), (topic[0], canonical_url())) if topic else breadcrumb_ld(('Tin tức', site_url('main.blog'))))|jsonld }}</script>
 
 <!-- Custom Styles -->
 <style>
+  /* Nút lọc chuyên mục: tự xuống hàng trên điện thoại, không phải lướt ngang */
+  .blog-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .blog-topics a {
+    padding: 8px 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    background: #fff;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+
+  .blog-topics a:hover {
+    border-color: #ffd600;
+    background: #fffbe6;
+  }
+
+  .blog-topics a.active {
+    border-color: #ffd600;
+    background: #ffd600;
+    color: #111827;
+  }
+
+  .blog-topic {
+    align-self: flex-start;
+    margin-bottom: 8px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #fff3bf;
+    color: #5c4400;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .blog-topic:hover {
+    background: #ffd600;
+    color: #111827;
+  }
+
   .blog-card {
     transition: transform 0.3s, box-shadow 0.3s;
     height: auto;

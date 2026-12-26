@@ -2,6 +2,7 @@ from flask_wtf import FlaskForm
 from flask_wtf.file import FileField, FileAllowed
 from wtforms import StringField, TextAreaField, BooleanField, FloatField, SubmitField, SelectField, DateTimeLocalField
 from wtforms.validators import DataRequired, Length, Optional
+from app.models.content import BLOG_TOPICS
 
 
 # ==================== FORM BLOG ====================
@@ -17,6 +18,9 @@ class BlogForm(FlaskForm):
         DataRequired(message='Vui lòng nhập slug'),
         Length(min=5, max=200)
     ])
+    topic = SelectField('Chuyên mục',
+                        choices=[('', '-- Chọn chuyên mục --')] + [(k, v[0]) for k, v in BLOG_TOPICS.items()],
+                        validators=[DataRequired(message='Vui lòng chọn chuyên mục')])
     excerpt = TextAreaField('Mô tả ngắn', validators=[Optional()])
     content = TextAreaField('Nội dung', validators=[
         DataRequired(message='Vui lòng nhập nội dung')

@@ -14,23 +14,34 @@
 <div class="card mb-3">
     <div class="card-body">
         <div class="btn-group" role="group">
-            <a href="{{ url_for('admin.blogs', status='all') }}"
+            <a href="{{ url_for('admin.blogs', status='all', topic=topic_filter or None) }}"
                class="btn btn-sm {% if status_filter == 'all' %}btn-warning{% else %}btn-outline-secondary{% endif %}">
                 Tất cả ({{ stats.all }})
             </a>
-            <a href="{{ url_for('admin.blogs', status='published') }}"
+            <a href="{{ url_for('admin.blogs', status='published', topic=topic_filter or None) }}"
                class="btn btn-sm {% if status_filter == 'published' %}btn-success{% else %}btn-outline-secondary{% endif %}">
                 Đã đăng ({{ stats.published }})
             </a>
-            <a href="{{ url_for('admin.blogs', status='scheduled') }}"
+            <a href="{{ url_for('admin.blogs', status='scheduled', topic=topic_filter or None) }}"
                class="btn btn-sm {% if status_filter == 'scheduled' %}btn-info{% else %}btn-outline-secondary{% endif %}">
                 Đã lên lịch ({{ stats.scheduled }})
             </a>
-            <a href="{{ url_for('admin.blogs', status='draft') }}"
+            <a href="{{ url_for('admin.blogs', status='draft', topic=topic_filter or None) }}"
                class="btn btn-sm {% if status_filter == 'draft' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
                 Bản nháp ({{ stats.draft }})
             </a>
         </div>
+
+        <form method="get" action="{{ url_for('admin.blogs') }}" class="d-inline-block ms-md-2 mt-2 mt-md-0">
+            <input type="hidden" name="status" value="{{ status_filter }}">
+            <select name="topic" class="form-select form-select-sm" aria-label="Lọc theo chuyên mục" onchange="this.form.submit()">
+                <option value="">Mọi chuyên mục</option>
+                {% for key, info in topics.items() %}
+                <option value="{{ key }}" {% if topic_filter == key %}selected{% endif %}>{{ info[0] }}</option>
+                {% endfor %}
+                <option value="none" {% if topic_filter == 'none' %}selected{% endif %}>Chưa chọn chuyên mục</option>
+            </select>
+        </form>
     </div>
 </div>
 
@@ -43,6 +54,7 @@
                         <th>ID</th>
                         <th>Hình ảnh</th>
                         <th>Tiêu đề</th>
+                        <th>Chuyên mục</th>
                         <th>Tác giả</th>
                         <th>Lượt xem</th>
                         <th>Nổi bật</th>
@@ -70,6 +82,13 @@
                         <td>
                             <strong>{{ blog.title }}</strong><br>
                             <small class="text-muted">{{ blog.slug }}</small>
+                        </td>
+                        <td>
+                            {% if blog.topic_name %}
+                            <small>{{ blog.topic_name }}</small>
+                            {% else %}
+                            <small class="text-danger">Chưa chọn</small>
+                            {% endif %}
                         </td>
                         <td>
                             <i class="bi bi-person"></i> {{ blog.author if blog.author else 'N/A' }}
@@ -145,13 +164,13 @@
         <nav class="mt-4">
             <ul class="pagination justify-content-center">
                 <li class="page-item {% if not blogs.has_prev %}disabled{% endif %}">
-                    <a class="page-link" href="{{ url_for('admin.blogs', page=blogs.prev_num, status=status_filter) }}">Trước</a>
+                    <a class="page-link" href="{{ url_for('admin.blogs', page=blogs.prev_num, status=status_filter, topic=topic_filter or None) }}">Trước</a>
                 </li>
 
                 {% for page_num in blogs.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
                     {% if page_num %}
                         <li class="page-item {% if page_num == blogs.page %}active{% endif %}">
-                            <a class="page-link" href="{{ url_for('admin.blogs', page=page_num, status=status_filter) }}">{{ page_num }}</a>
+                            <a class="page-link" href="{{ url_for('admin.blogs', page=page_num, status=status_filter, topic=topic_filter or None) }}">{{ page_num }}</a>
                         </li>
                     {% else %}
                         <li class="page-item disabled"><span class="page-link">...</span></li>
@@ -159,7 +178,7 @@
                 {% endfor %}
 
                 <li class="page-item {% if not blogs.has_next %}disabled{% endif %}">
-                    <a class="page-link" href="{{ url_for('admin.blogs', page=blogs.next_num, status=status_filter) }}">Sau</a>
+                    <a class="page-link" href="{{ url_for('admin.blogs', page=blogs.next_num, status=status_filter, topic=topic_filter or None) }}">Sau</a>
                 </li>
             </ul>
         </nav>

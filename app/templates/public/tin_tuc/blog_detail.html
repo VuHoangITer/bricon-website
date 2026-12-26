@@ -31,6 +31,11 @@
         <li class="breadcrumb-item">
           <a href="{{ url_for('main.blog') }}">Tin tức</a>
         </li>
+        {% if blog.topic_name %}
+        <li class="breadcrumb-item">
+          <a href="{{ url_for('main.blog', category_slug=blog.topic) }}">{{ blog.topic_name }}</a>
+        </li>
+        {% endif %}
         <li class="breadcrumb-item active" aria-current="page">
           {{ blog.title[:50] }}{% if blog.title|length > 50 %}...{% endif %}
         </li>
@@ -294,7 +299,7 @@
   }|jsonld }}</script>
 
 <!-- ==================== SCHEMA.ORG - BREADCRUMB ==================== -->
-<script type="application/ld+json">{{ breadcrumb_ld(('Tin tức', site_url('main.blog')), (blog.title, canonical_url()))|jsonld }}</script>
+<script type="application/ld+json">{% set crumbs = [('Tin tức', site_url('main.blog'))] + ([(blog.topic_name, site_url('main.blog', category_slug=blog.topic))] if blog.topic_name else []) + [(blog.title, canonical_url())] %}{{ breadcrumb_ld(*crumbs)|jsonld }}</script>
 
 <!-- Custom Styles -->
 <style>
