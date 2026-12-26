@@ -59,13 +59,6 @@
           Keo Epoxy
         </button>
       </li>
-      <li class="nav-item" role="presentation">
-        <button class="nav-link fw-bold" id="tab-khac" data-bs-toggle="pill"
-                data-bs-target="#content-khac" type="button" role="tab">
-          <i class="bi bi-download me-2"></i>
-          Tài Liệu Kỹ Thuật
-        </button>
-      </li>
     </ul>
 
     <!-- Tab Content -->
@@ -520,67 +513,13 @@
         </div>
       </div>
 
-      <!-- ==================== TAB: TÀI LIỆU KỸ THUẬT ==================== -->
-      <div class="tab-pane fade" id="content-khac" role="tabpanel">
-        <div class="row mb-5">
-          <div class="col-12">
-            <h2 class="fw-bold mb-4">
-              <i class="bi bi-download text-warning me-2"></i>
-              Tài Liệu Kỹ Thuật
-            </h2>
-            <div class="row g-3">
-              <div class="col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm">
-                  <div class="card-body text-center">
-                    <i class="bi bi-file-pdf-fill text-danger mb-3" style="font-size: 3rem;"></i>
-                    <h5 class="card-title">Catalogue</h5>
-                    <p class="card-text text-muted small">Thông tin sản phẩm</p>
-                    <a href="{{ url_for('static', filename='downloads/catalogue.pdf') }}"
-                       class="btn btn-outline-warning btn-sm"
-                       download="BRICON-Catalogue.pdf"
-                       target="_blank">
-                      <i class="bi bi-download me-1"></i>Tải xuống
-                    </a>
-                  </div>
-                </div>
-              </div>
-              <div class="col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm">
-                  <div class="card-body text-center">
-                    <i class="bi bi-file-pdf-fill text-danger mb-3" style="font-size: 3rem;"></i>
-                    <h5 class="card-title">TDS</h5>
-                    <p class="card-text text-muted small">Thông số kỹ thuật</p>
-                    <a href="{{ url_for('static', filename='downloads/tds.pdf') }}"
-                       class="btn btn-outline-warning btn-sm"
-                       download="BRICON-TDS.pdf"
-                       target="_blank">
-                      <i class="bi bi-download me-1"></i>Tải xuống
-                    </a>
-                  </div>
-                </div>
-              </div>
-              <div class="col-md-6 col-lg-4">
-                <div class="card h-100 shadow-sm">
-                  <div class="card-body text-center">
-                    <i class="bi bi-file-pdf-fill text-danger mb-3" style="font-size: 3rem;"></i>
-                    <h5 class="card-title">TCVN</h5>
-                    <p class="card-text text-muted small">Chứng Nhận Chất Lượng</p>
-                    <a href="{{ url_for('static', filename='downloads/tcvn.pdf') }}"
-                       class="btn btn-outline-warning btn-sm"
-                       download="BRICON-MSDS.pdf"
-                       target="_blank">
-                      <i class="bi bi-download me-1"></i>Tải xuống
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
     </div>
     <!-- End Tab Content -->
+
+    <p class="mb-0">
+      <i class="bi bi-file-earmark-text text-warning me-2"></i>Cần thông số kỹ thuật, TCVN hoặc catalogue? Xem trang
+      <a href="{{ url_for('main.technical_docs') }}" class="fw-bold text-dark">Thông số kỹ thuật (TDS)</a>.
+    </p>
   </div>
 </section>
 

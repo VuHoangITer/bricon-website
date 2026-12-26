@@ -136,7 +136,8 @@ def build_sitemap():
     from app.models.product import Category, Product
 
     entries = [(site_url(f'main.{name}'), None)
-               for name in ('index', 'about', 'contact', 'distributors', 'color_chart', 'installation_guide')]
+               for name in ('index', 'about', 'contact', 'distributors', 'color_chart', 'installation_guide',
+                            'technical_docs')]
     entries += [(site_url('main.policy', policy_slug=slug), None) for slug in get_available_policies()]
     if is_feature_enabled('faqs'):
         entries.append((site_url('main.faq'), None))

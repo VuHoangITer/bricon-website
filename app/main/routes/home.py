@@ -162,3 +162,34 @@ def installation_guide():
     """Trang hướng dẫn thi công"""
     g.popup = Popup.get_active_popup(page='all')
     return render_template('public/installation_guide.html')
+
+
+# Trang của từng sản phẩm trong static/downloads/tds.pdf, đổi file thì sửa lại số trang
+TDS_PAGES = {
+    'keo-cha-ron-epoxy-bricon-2-thanh-phan': 2,
+    'keo-dan-epoxy-2-thanh-phan-bricon-extra-bond': 5,
+    'keo-dan-gach-bricon-noi-that-xam': 6,
+    'keo-dan-gach-bricon-noi-that-trang': 6,
+    'keo-dan-gach-bricon-ngoai-that-xam': 7,
+    'keo-dan-gach-bricon-ngoai-that-trang': 7,
+    'keo-cha-ron-bricon-noi-that': 8,
+    'keo-cha-ron-bricon-ngoai-that-extra': 9,
+    'keo-cha-ron-bricon-noi-ngoai-that-dang-hop': 10,
+    'chong-tham-tuong-102-cao-cap-bricon': 11,
+    'chong-tham-san-106-cao-cap-bricon': 12,
+    'keo-bong-chong-tham-108-cao-cap-bricon': 13,
+}
+
+
+@main_bp.route('/thong-so-ky-thuat')
+def technical_docs():
+    """Trang thông số kỹ thuật (TDS), đọc thẳng từ thông tin kỹ thuật của sản phẩm"""
+    g.popup = Popup.get_active_popup(page='all')
+    groups = []
+    if is_feature_enabled('products'):
+        for category in Category.query.filter_by(is_active=True).order_by(Category.id):
+            products = Product.query.filter_by(is_active=True, category_id=category.id).order_by(Product.id)
+            products = [product for product in products if product.specs or product.slug in TDS_PAGES]
+            if products:
+                groups.append((category, products))
+    return render_template('public/technical_docs.html', groups=groups, tds_pages=TDS_PAGES)

@@ -149,6 +149,41 @@ def search():
             'icon': 'bi-palette',
             'description': 'Bảng màu và mẫu sản phẩm'
         },
+        'thông số': {
+            'title': 'Thông số kỹ thuật (TDS)',
+            'url': 'main.technical_docs',
+            'params': {},
+            'icon': 'bi-file-earmark-text',
+            'description': 'Thông số từng sản phẩm, TCVN và catalogue'
+        },
+        'tds': {
+            'title': 'Thông số kỹ thuật (TDS)',
+            'url': 'main.technical_docs',
+            'params': {},
+            'icon': 'bi-file-earmark-text',
+            'description': 'Thông số từng sản phẩm, TCVN và catalogue'
+        },
+        'tcvn': {
+            'title': 'Thông số kỹ thuật (TDS)',
+            'url': 'main.technical_docs',
+            'params': {},
+            'icon': 'bi-file-earmark-text',
+            'description': 'Thông số từng sản phẩm, TCVN và catalogue'
+        },
+        'catalogue': {
+            'title': 'Thông số kỹ thuật (TDS)',
+            'url': 'main.technical_docs',
+            'params': {},
+            'icon': 'bi-file-earmark-text',
+            'description': 'Thông số từng sản phẩm, TCVN và catalogue'
+        },
+        'tài liệu': {
+            'title': 'Thông số kỹ thuật (TDS)',
+            'url': 'main.technical_docs',
+            'params': {},
+            'icon': 'bi-file-earmark-text',
+            'description': 'Thông số từng sản phẩm, TCVN và catalogue'
+        },
         'hướng dẫn': {
             'title': 'Hướng dẫn thi công',
             'url': 'main.installation_guide',
@@ -435,6 +470,36 @@ def search_suggestions():
             'title': 'Bảng màu',
             'url': '/bang-mau',
             'icon': 'bi-palette',
+            'type': 'page'
+        },
+        'thông số': {
+            'title': 'Thông số kỹ thuật (TDS)',
+            'url': '/thong-so-ky-thuat',
+            'icon': 'bi-file-earmark-text',
+            'type': 'page'
+        },
+        'tds': {
+            'title': 'Thông số kỹ thuật (TDS)',
+            'url': '/thong-so-ky-thuat',
+            'icon': 'bi-file-earmark-text',
+            'type': 'page'
+        },
+        'tcvn': {
+            'title': 'Thông số kỹ thuật (TDS)',
+            'url': '/thong-so-ky-thuat',
+            'icon': 'bi-file-earmark-text',
+            'type': 'page'
+        },
+        'catalogue': {
+            'title': 'Thông số kỹ thuật (TDS)',
+            'url': '/thong-so-ky-thuat',
+            'icon': 'bi-file-earmark-text',
+            'type': 'page'
+        },
+        'tài liệu': {
+            'title': 'Thông số kỹ thuật (TDS)',
+            'url': '/thong-so-ky-thuat',
+            'icon': 'bi-file-earmark-text',
             'type': 'page'
         },
         'hướng dẫn': {

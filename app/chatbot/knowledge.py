@@ -228,6 +228,8 @@ def _build():
 
     static_pages = (('Giới thiệu công ty', 'main.about', 'public/about.html'),
                     ('Hướng dẫn thi công', 'main.installation_guide', 'public/installation_guide.html'),
+                    ('Thông số kỹ thuật (TDS), tải TDS, TCVN, catalogue', 'main.technical_docs',
+                     'public/technical_docs.html'),
                     ('Bảng màu keo chà ron', 'main.color_chart', 'public/color_chart.html'))
     for name, endpoint, template in static_pages:
         pages.append(('Trang', name, site_url(endpoint), _static_page(template)))

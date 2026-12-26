@@ -1,0 +1,337 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}Thông Số Kỹ Thuật (TDS) Keo Dán Gạch, Chà Ron, Chống Thấm - {{ get_setting('website_name', 'BRICON') }}{% endblock %}
+
+{% block meta_description %}Tra thông số kỹ thuật (TDS) từng sản phẩm Bricon: tiêu chuẩn, định mức, cường độ bám dính, thời gian thi công. Tải TDS, chứng nhận TCVN và catalogue bản PDF.{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="bg-light py-3">
+  <div class="container">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Trang chủ</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Thông Số Kỹ Thuật (TDS)</li>
+    </ol>
+  </div>
+</nav>
+
+<section class="tds">
+  <div class="container">
+    <header class="tds-head">
+      <h1>Thông Số Kỹ Thuật (TDS)</h1>
+      <p>Bấm vào sản phẩm để xem thông số. Cần nộp hồ sơ công trình thì tải bản PDF.</p>
+    </header>
+
+    <div class="tds-files">
+      {% for file, name, note, size, save_as in [
+        ('tds', 'TDS', 'Thông số kỹ thuật các sản phẩm', '13 MB', 'BRICON-TDS.pdf'),
+        ('tcvn', 'TCVN', 'Chứng nhận chất lượng', '1,3 MB', 'BRICON-TCVN.pdf'),
+        ('catalogue', 'Catalogue', 'Giới thiệu sản phẩm', '35 MB', 'BRICON-Catalogue.pdf'),
+      ] %}
+      <a class="tds-file" href="{{ url_for('static', filename='downloads/' ~ file ~ '.pdf') }}" download="{{ save_as }}">
+        <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+        <span><b>{{ name }}</b><small>{{ note }}</small></span>
+        <span class="tds-size">{{ size }}<i class="bi bi-download" aria-hidden="true"></i></span>
+      </a>
+      {% endfor %}
+    </div>
+
+    {% if groups %}
+    <nav class="tds-jump" aria-label="Nhóm sản phẩm">
+      {% for category, _ in groups %}<a href="#{{ category.slug }}">{{ category.name }}</a>{% endfor %}
+    </nav>
+    {% endif %}
+
+    {% for category, products in groups %}
+    <section class="tds-group" id="{{ category.slug }}">
+      <h2>{{ category.name }}</h2>
+      {% for product in products %}
+      <details class="tds-item">
+        <summary>
+          {% if product.image %}<img src="{{ product.image|cld(120) }}" width="56" height="56" alt="" loading="lazy" decoding="async" />{% endif %}
+          <h3>{{ product.name }}</h3>
+          <i class="bi bi-chevron-down" aria-hidden="true"></i>
+        </summary>
+        <div class="tds-body">
+          {% if product.specs %}
+          <table>
+            <tbody>
+              {% for key, value in product.specs.items() %}
+              <tr>
+                <th scope="row">{{ key }}</th>
+                <td>
+                  {% if value is sequence and value is not string %}
+                  <ul>{% for item in value %}<li>{{ item }}</li>{% endfor %}</ul>
+                  {% else %}{{ value }}{% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% endif %}
+          <div class="tds-links">
+            {% if tds_pages.get(product.slug) %}
+            <a href="{{ url_for('static', filename='downloads/tds.pdf') }}#page={{ tds_pages[product.slug] }}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Bản TDS (PDF, trang {{ tds_pages[product.slug] }})</a>
+            {% endif %}
+            <a href="{{ url_for('main.product_detail', slug=product.slug) }}">Xem sản phẩm</a>
+          </div>
+        </div>
+      </details>
+      {% endfor %}
+    </section>
+    {% endfor %}
+
+    <p class="tds-more">Cần cách trộn, cách thi công từng bước? Xem <a href="{{ url_for('main.installation_guide') }}">Hướng dẫn thi công</a>.</p>
+  </div>
+</section>
+
+<style>
+  .tds {
+    padding: 40px 0 56px;
+  }
+
+  .tds .container {
+    max-width: 960px;
+  }
+
+  .tds-head {
+    margin-bottom: 24px;
+  }
+
+  .tds-head h1 {
+    margin-bottom: 8px;
+    font-size: 2.1rem;
+    font-weight: 700;
+  }
+
+  .tds-head p,
+  .tds-more {
+    margin: 0;
+    color: #4b5563;
+  }
+
+  .tds-files {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .tds-file {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #fff;
+    color: #111827;
+    text-decoration: none;
+    transition: border-color 0.2s;
+  }
+
+  .tds-file:hover {
+    border-color: #ffc107;
+    color: #111827;
+  }
+
+  .tds-file > i {
+    font-size: 1.7rem;
+    color: #dc2626;
+  }
+
+  .tds-file > span:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .tds-file b,
+  .tds-file small {
+    display: block;
+  }
+
+  .tds-file small,
+  .tds-size {
+    font-size: 0.82rem;
+    color: #6b7280;
+  }
+
+  .tds-size {
+    white-space: nowrap;
+  }
+
+  .tds-size i {
+    margin-left: 6px;
+    color: #111827;
+  }
+
+  .tds-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 28px 0 8px;
+  }
+
+  .tds-jump a {
+    padding: 7px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: #374151;
+    text-decoration: none;
+  }
+
+  .tds-jump a:hover {
+    border-color: #ffc107;
+    background: #fffbea;
+  }
+
+  .tds-group {
+    padding-top: 24px;
+    scroll-margin-top: 80px;
+  }
+
+  .tds-group h2 {
+    margin-bottom: 12px;
+    font-size: 1.3rem !important;
+    font-weight: 700;
+  }
+
+  .tds-item {
+    margin-bottom: 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .tds-item[open] {
+    border-color: #ffc107;
+  }
+
+  .tds-item summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 16px 10px 10px;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .tds-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .tds-item summary img {
+    flex: none;
+    border-radius: 10px;
+    object-fit: contain;
+  }
+
+  .tds-item h3 {
+    flex: 1;
+    display: -webkit-box;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .tds-item summary > i {
+    color: #6b7280;
+    transition: transform 0.2s;
+  }
+
+  .tds-item[open] summary > i {
+    transform: rotate(180deg);
+  }
+
+  .tds-body {
+    padding: 0 16px 16px;
+  }
+
+  .tds-body table {
+    width: 100%;
+    font-size: 0.95rem;
+  }
+
+  .tds-body tr {
+    border-top: 1px solid #eef0f3;
+  }
+
+  .tds-body th,
+  .tds-body td {
+    padding: 10px 0;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .tds-body th {
+    width: 36%;
+    padding-right: 16px;
+    font-weight: 500;
+    color: #6b7280;
+  }
+
+  .tds-body ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+
+  .tds-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    padding-top: 14px;
+    border-top: 1px solid #eef0f3;
+  }
+
+  .tds-links a,
+  .tds-more a {
+    font-weight: 600;
+    color: #111827;
+    text-decoration: underline;
+    text-decoration-color: #ffc107;
+    text-underline-offset: 4px;
+  }
+
+  .tds-more {
+    margin-top: 28px;
+  }
+
+  @media (max-width: 767px) {
+    .tds {
+      padding: 24px 0 40px;
+    }
+
+    .tds-head h1 {
+      font-size: 1.55rem;
+    }
+
+    .tds-files {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .tds-file {
+      padding: 10px 14px;
+    }
+
+    .tds-item h3 {
+      font-size: 0.95rem;
+    }
+
+    .tds-body table {
+      font-size: 0.9rem;
+    }
+
+    .tds-body th {
+      width: 40%;
+    }
+  }
+</style>
+
+<script type="application/ld+json">{{ breadcrumb_ld(('Thông số kỹ thuật (TDS)', site_url('main.technical_docs')))|jsonld }}</script>
+{% endblock %}
