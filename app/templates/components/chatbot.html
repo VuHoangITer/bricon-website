@@ -10,7 +10,7 @@
   <circle cx="488" cy="480" r="405" fill="#f8c24a" />
   {% if juggle %}
   <g class="bot-juggle">
-    {% for bag in ['bao-dan-gach-do', 'bao-dan-gach-vang', 'bao-cha-ron'] %}
+    {% for bag in ['bao-dan-gach-do', 'bao-dan-gach-vang', 'chai-epoxy'] %}
     <g class="bot-bag">
       <image href="{{ asset_url('img/' ~ bag ~ '.webp') }}" x="-125" y="-125" width="250" height="250" />
     </g>
@@ -28,7 +28,7 @@
     </g>
     <path d="M488 354c132 0 170 16 170 126s-38 126-170 126-171-16-171-126 39-126 171-126z" fill="#f8c24a" />
     <rect class="bot-eye" x="391" y="446" width="44" height="69" rx="22" fill="#fff" />
-    <rect class="bot-eye bot-eye-wink" x="541" y="446" width="44" height="69" rx="22" fill="#fff" />
+    <rect class="bot-eye" x="541" y="446" width="44" height="69" rx="22" fill="#fff" />
   </g>
   </g>
 </svg>
@@ -52,7 +52,7 @@
 </button>
 
 <style>
-  /* Con bot: chớp mắt, nháy mắt, lắc lư; chỉ cử động bên trong khung tròn */
+  /* Con bot: chớp mắt hai cái liền, lắc lư; chỉ cử động bên trong khung tròn */
   .bot-face {
     display: block;
     width: 100%;
@@ -65,12 +65,9 @@
   .bot-eye {
     transform-box: fill-box;
     transform-origin: center;
-    animation: bot-blink 6s infinite;
+    animation: bot-blink 3.6s infinite; /* người chớp mắt khoảng 15-20 lần mỗi phút */
   }
-  .bot-eye-wink {
-    animation-name: bot-blink-wink;
-  }
-  /* Tung hứng bao keo: bao bay vòng cung trên đầu rồi chuyền lại sau đầu */
+  /* Tung hứng kiểu xiếc: hai tay ném chéo qua lại cho nhau */
   .bot-body {
     transition: transform 0.5s ease;
   }
@@ -85,28 +82,48 @@
     opacity: 1;
   }
   .juggling .bot-bag {
-    animation: bot-toss 1.8s linear infinite;
+    animation: bot-toss 2.4s linear infinite;
   }
-  .juggling .bot-bag:nth-child(2) { animation-delay: -0.6s; }
-  .juggling .bot-bag:nth-child(3) { animation-delay: -1.2s; }
+  .juggling .bot-bag:nth-child(2) { animation-delay: -0.8s; }
+  .juggling .bot-bag:nth-child(3) { animation-delay: -1.6s; }
   .juggling .bot-hand {
-    animation: bot-hand 0.6s ease-in-out infinite;
+    animation: bot-hand-left 0.8s linear -0.4s infinite;
   }
-  .juggling .bot-hand-right { animation-delay: -0.3s; }
+  .juggling .bot-hand-right {
+    animation: bot-hand 0.8s linear infinite;
+  }
   @keyframes bot-toss {
-    0% { transform: translate(686px, 610px) rotate(18.0deg); }
-    9.5% { transform: translate(636px, 435px) rotate(13.5deg); }
-    19% { transform: translate(587px, 310px) rotate(9.0deg); }
-    28.5% { transform: translate(538px, 235px) rotate(4.5deg); }
-    38% { transform: translate(488px, 210px) rotate(0.0deg); }
-    47.5% { transform: translate(438px, 235px) rotate(-4.5deg); }
-    57% { transform: translate(389px, 310px) rotate(-9.0deg); }
-    66.5% { transform: translate(340px, 435px) rotate(-13.5deg); }
-    76% { transform: translate(290px, 610px) rotate(-18.0deg); }
-    100% { transform: translate(686px, 610px) rotate(18deg); }
+    0% { transform: translate(650px, 610px) rotate(14.0deg); }
+    4.375% { transform: translate(599px, 431px) rotate(10.5deg); }
+    8.75% { transform: translate(548px, 302px) rotate(7.0deg); }
+    13.125% { transform: translate(497px, 226px) rotate(3.5deg); }
+    17.5% { transform: translate(446px, 200px) rotate(0.0deg); }
+    21.875% { transform: translate(394px, 226px) rotate(-3.5deg); }
+    26.25% { transform: translate(343px, 302px) rotate(-7.0deg); }
+    30.625% { transform: translate(292px, 431px) rotate(-10.5deg); }
+    35% { transform: translate(241px, 610px) rotate(-14.0deg); }
+    42.5% { transform: translate(283px, 644px) rotate(-14deg); }
+    50% { transform: translate(326px, 610px) rotate(-14.0deg); }
+    54.375% { transform: translate(377px, 431px) rotate(-10.5deg); }
+    58.75% { transform: translate(428px, 302px) rotate(-7.0deg); }
+    63.125% { transform: translate(479px, 226px) rotate(-3.5deg); }
+    67.5% { transform: translate(530px, 200px) rotate(0.0deg); }
+    71.875% { transform: translate(582px, 226px) rotate(3.5deg); }
+    76.25% { transform: translate(633px, 302px) rotate(7.0deg); }
+    80.625% { transform: translate(684px, 431px) rotate(10.5deg); }
+    85% { transform: translate(735px, 610px) rotate(14.0deg); }
+    92.5% { transform: translate(692px, 644px) rotate(14deg); }
+    100% { transform: translate(650px, 610px) rotate(14deg); }
   }
   @keyframes bot-hand {
-    50% { transform: translateY(-34px); }
+    0%, 100% { transform: translate(-36px, 0); }
+    55% { transform: translate(49px, 0); }
+    78% { transform: translate(6px, 34px); }
+  }
+  @keyframes bot-hand-left {
+    0%, 100% { transform: translate(36px, 0); }
+    55% { transform: translate(-49px, 0); }
+    78% { transform: translate(-6px, 34px); }
   }
   @keyframes bot-sway {
     0%, 50%, 100% { transform: rotate(0); }
@@ -115,12 +132,8 @@
     90% { transform: rotate(0); }
   }
   @keyframes bot-blink {
-    0%, 20%, 24%, 100% { transform: scaleY(1); }
-    22% { transform: scaleY(0.18); }
-  }
-  @keyframes bot-blink-wink {
-    0%, 20%, 24%, 38%, 48%, 100% { transform: scaleY(1); }
-    22%, 41%, 45% { transform: scaleY(0.18); }
+    0%, 80%, 87%, 90%, 97%, 100% { transform: scaleY(1); }
+    83%, 84%, 93%, 94% { transform: scaleY(0.12); }
   }
   .chatbot-avatar {
     width: 38px;
