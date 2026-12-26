@@ -1,0 +1,386 @@
+{#
+  Con nhện bò trên mặt logo, tới mép thì trèo qua, bò sau lưng logo (logo che
+  thân, chỉ ló đầu chân ở mép) rồi trèo ngược ra trước. Có lúc đu tơ thả xuống
+  từ mép trên, lâu lâu bắn ra một tấm mạng rồi mạng tan dần. Chạy liên tục.
+  Chỉ trang trí: không chặn bấm, tự tắt khi máy bật giảm chuyển động.
+  Muốn bỏ thì xóa dòng include file này trong layouts/base.html.
+#}
+<template id="logo-spider">
+  <span class="logo-spider" aria-hidden="true">
+    <span class="silks">
+    <svg class="web" viewBox="-50 -50 100 100"><path class="edge" d="M0 0L-23 -44M0 0L23 -43M0 0L50 -7M0 0L37 27M0 0L-6 50M0 0L-37 30M0 0L-47 -2M-6 -11Q-0 -8 6 -10Q6 -4 12 -2Q8 2 9 6Q3 7 -1 12Q-4 7 -9 7Q-7 2 -11 -1Q-6 -4 -6 -11M-11 -20Q-0 -15 11 -20Q12 -9 23 -3Q15 3 17 12Q5 13 -3 23Q-7 14 -17 14Q-14 5 -22 -1Q-12 -8 -11 -20M-16 -30Q-0 -22 16 -30Q19 -13 34 -5Q22 5 26 19Q8 20 -4 34Q-11 20 -26 21Q-22 7 -32 -2Q-18 -12 -16 -30M-22 -41Q-0 -30 21 -40Q25 -17 46 -6Q30 7 34 25Q11 26 -6 46Q-15 27 -34 28Q-29 9 -43 -2Q-24 -16 -22 -41" /><path class="line" d="M0 0L-23 -44M0 0L23 -43M0 0L50 -7M0 0L37 27M0 0L-6 50M0 0L-37 30M0 0L-47 -2M-6 -11Q-0 -8 6 -10Q6 -4 12 -2Q8 2 9 6Q3 7 -1 12Q-4 7 -9 7Q-7 2 -11 -1Q-6 -4 -6 -11M-11 -20Q-0 -15 11 -20Q12 -9 23 -3Q15 3 17 12Q5 13 -3 23Q-7 14 -17 14Q-14 5 -22 -1Q-12 -8 -11 -20M-16 -30Q-0 -22 16 -30Q19 -13 34 -5Q22 5 26 19Q8 20 -4 34Q-11 20 -26 21Q-22 7 -32 -2Q-18 -12 -16 -30M-22 -41Q-0 -30 21 -40Q25 -17 46 -6Q30 7 34 25Q11 26 -6 46Q-15 27 -34 28Q-29 9 -43 -2Q-24 -16 -22 -41" /></svg>
+    <svg class="silk"><path class="edge" /><path class="line" /></svg>
+    </span>
+    <svg class="bug" viewBox="-50 -50 100 100">
+      <ellipse class="shade" cy="16" rx="27" ry="13" />
+      <path class="legs halo" /><path class="legs" />
+      <g class="trunk"><ellipse cy="15" rx="11.5" ry="14" /><circle cy="-5" r="8.5" /></g>
+    </svg>
+  </span>
+</template>
+
+<style>
+  .navbar-brand {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Lớp nằm sau tấm logo */
+  .logo-spider.behind {
+    z-index: -1;
+  }
+
+  .logo-spider {
+    --size: 25px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+  }
+
+  .logo-spider .silks {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(3.2% 0.2% 0 0);
+  }
+
+  .logo-spider svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: visible;
+  }
+
+  /* Viền vàng để vẫn thấy nhện khi bò qua ô đen */
+  .logo-spider .bug {
+    width: var(--size);
+    height: var(--size);
+    margin: calc(var(--size) / -2);
+    fill: #0b0b0b;
+    stroke: #ffd700;
+    stroke-width: 3;
+    paint-order: stroke;
+    will-change: transform;
+  }
+
+  .logo-spider path {
+    fill: none;
+    stroke: #0b0b0b;
+    stroke-width: 4.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .logo-spider .halo {
+    stroke: #ffd700;
+    stroke-width: 9;
+  }
+
+  .logo-spider .shade {
+    fill: rgba(60, 40, 0, 0.3);
+    stroke: none;
+  }
+
+  /* Tơ trắng viền sẫm, thấy được cả trên nền vàng lẫn nền trắng */
+  .logo-spider .silk {
+    width: 1px;
+    height: 1px;
+  }
+
+  .logo-spider .edge {
+    stroke: rgba(60, 45, 0, 0.55);
+    stroke-width: 2.6;
+  }
+
+  .logo-spider .line {
+    stroke: #fff;
+    stroke-width: 1.4;
+  }
+
+  .logo-spider .web {
+    --web: calc(var(--size) * 1.7);
+    width: var(--web);
+    height: var(--web);
+    margin: calc(var(--web) / -2);
+    opacity: 0;
+  }
+
+  .logo-spider .web path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .logo-spider .web .edge {
+    stroke: rgba(40, 30, 0, 0.6);
+    stroke-width: 2px;
+  }
+
+  .logo-spider .web .line {
+    stroke-width: 1px;
+  }
+
+  @media (max-width: 991px) {
+    .logo-spider {
+      --size: 20px;
+    }
+
+    .logo-spider .web .edge {
+      stroke-width: 1.4px;
+    }
+
+    .logo-spider .web .line {
+      stroke-width: 0.7px;
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    const brand = document.querySelector('.navbar-brand');
+    const logo = brand && brand.querySelector('img');
+    if (!logo || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // Tọa độ theo phần trăm ngang, dọc của logo. 'over' là trèo qua mép ở điểm đó,
+    // từ mặt trước ra sau lưng hoặc ngược lại. Ở sau lưng thì đi trong khoảng dọc
+    // 16 tới 45 để tấm logo che được thân
+    const TOP = 3.2;                    // mép trên của tấm logo
+    const WEB = [25.4, 38];             // mạng nhện ở chữ O
+    const ACTS = [
+      ['walk', 48, 62], ['web', 76, 48], ['walk', 58, 40], ['walk', 82, 46],
+      ['over', 100, 42], ['walk', 91, 17], ['walk', 80, 17], ['over', 72, TOP],
+      ['swing'],
+      ['over', 72, TOP], ['walk', 62, 17], ['walk', 44, 17], ['over', 36, TOP],
+      ['walk', 40, 52], ['walk', 16, 60],
+      ['over', 0, 40], ['walk', 9, 17], ['walk', 20, 17], ['over', 28, TOP],
+      ['swing'],
+      ['over', 28, TOP], ['walk', 38, 17], ['walk', 50, 17], ['over', 58, TOP],
+      ['walk', 62, 50], ['walk', 80, 62], ['web', 52, 46], ['walk', 72, 40], ['walk', 86, 48],
+      ['over', 100, 38], ['walk', 91, 17], ['walk', 60, 17], ['over', 50, TOP],
+      ['swing'],
+      ['over', 50, TOP], ['walk', 40, 17], ['walk', 10, 18], ['over', 0, 42],
+      ['walk', 16, 40],
+    ];
+    const SPEED = 42;                   // px mỗi giây khi bò
+
+    function start() {
+      // Đổi sang logo khác thì đường bò không còn khớp, khỏi chạy
+      const ratio = logo.naturalWidth / logo.naturalHeight;
+      if (ratio < 3.5 || ratio > 3.9) return;
+
+      brand.append(document.getElementById('logo-spider').content.cloneNode(true));
+      const spider = brand.querySelector('.logo-spider');
+      const silk = spider.querySelector('.silk'), web = spider.querySelector('.web');
+      // Hai con nhện giống nhau, một ở trước, một ở sau logo, mỗi lúc chỉ hiện một
+      const back = spider.cloneNode(false);
+      back.classList.add('behind');
+      back.append(spider.querySelector('.bug').cloneNode(true));
+      brand.append(back);
+      const bugs = [spider, back].map((layer) => layer.querySelector('.bug'));
+      const bodies = bugs.map((el) => ({
+        legs: el.querySelectorAll('.legs'),
+        trunk: el.querySelector('.trunk'),
+        shade: el.querySelector('.shade'),
+      }));
+      let side = 0, stand = 1, standTo = 1;
+      const goTo = (to) => {
+        side = to;
+        standTo = to ? 0.15 : 1; // sau lưng logo thì ép sát cho logo che được thân
+        bugs.forEach((el, i) => { el.style.visibility = i === to ? 'visible' : 'hidden'; });
+      };
+      const threads = silk.querySelectorAll('path');
+      let width, height, size;
+      const fit = () => {
+        width = logo.offsetWidth;
+        height = logo.offsetHeight;
+        size = bugs[0].clientWidth || 25;
+        [spider, back].forEach((layer) => {
+          layer.style.width = width + 'px';
+          layer.style.height = height + 'px';
+          layer.style.left = logo.offsetLeft + 'px';
+          layer.style.top = logo.offsetTop + 'px';
+        });
+      };
+      fit();
+      new ResizeObserver(fit).observe(logo);
+      const px = (p) => [p[0] / 100 * width, p[1] / 100 * height];
+      const ease = (t) => t * t * (3 - 2 * t);
+      const mix = (a, b, t) => a + (b - a) * t;
+      const headingTo = (a, b) => Math.atan2(b[0] - a[0], a[1] - b[1]) * 180 / Math.PI;
+      let at = WEB, angle = 0;
+
+      // squash: ép dẹt theo hướng đầu, dùng lúc đang lật người qua mép
+      // hung: đang đu tơ, dáng không đổi nên chỉ xoay cả con, khỏi vẽ lại chân
+      let facing = 0, hung = false;
+      const show = (x, y, turn, scale = 1, squash = 1) => {
+        facing = hung ? 0 : turn;
+        const flat = hung ? ` rotate(${turn}deg)` : squash < 1 ? ` rotate(${turn}deg) scale(1, ${squash}) rotate(${-turn}deg)` : '';
+        bugs[side].style.transform = `translate(${x}px, ${y}px) scale(${scale})${flat}`;
+      };
+
+      // Dáng nhện tính theo không gian ba chiều rồi chiếu nghiêng: đầu gối nhô cao
+      // hơn thân, thân nhấc khỏi mặt logo. stand 1 là đứng chân cao, 0 là co chân
+      // khi treo trên tơ. Mỗi chân: góc đứng, góc co, góc gối khi co, tầm với
+      const LEGS = [[34, 16, 42, 47], [68, 55, 74, 45], [112, 122, 106, 45], [148, 164, 138, 50]];
+      let stride = 0, clock = 0, waited = 0, drawn = -1;
+      function pose(passed) {
+        // Chân đổi dáng khoảng 30 lần mỗi giây cho nhẹ, cả con vẫn đi theo từng khung.
+        // Vừa đổi mặt logo thì phải vẽ ngay
+        waited += passed;
+        if (drawn === side && (hung || waited < 30)) return;
+        const dt = waited;
+        waited = 0;
+        drawn = side;
+        stand += (standTo - stand) * Math.min(1, dt / 130);
+        stride += ((moving ? 1 : 0) - stride) * Math.min(1, dt / 90);
+        clock += dt / 330;
+        const a = facing * Math.PI / 180, sin = Math.sin(a), cos = Math.cos(a);
+        const tilt = mix(1, 0.74, stand), sink = 13 * stand;
+        // x: sang phải, y: ra sau, z: độ cao, đều tính theo thân nhện
+        const spot = (x, y, z) => `${(x * cos - y * sin).toFixed(1)} ${((x * sin + y * cos) * tilt - z * stand + sink).toFixed(1)}`;
+        let d = '';
+        for (const right of [1, -1]) {
+          LEGS.forEach(([open, fold, knee, reach], i) => {
+            const foot = mix(fold, open, stand) * Math.PI / 180, bent = mix(knee, open, stand) * Math.PI / 180;
+            const out = mix(32, 27, stand);
+            // Nửa nhịp đầu chân bám, đẩy thân tới; nửa sau nhấc lên bước tiếp
+            const u = (clock + ((i + (right > 0 ? 0 : 1)) % 2) / 2 + i * 0.06) % 1;
+            const lifted = u > 0.5 ? Math.sin((u - 0.5) * 2 * Math.PI) * stride : 0;
+            const step = (u < 0.5 ? u * 4 - 1 : 1 - (u - 0.5) * 4) * 12 * stride;
+            d += `M${spot(right * Math.sin(bent) * 7, -Math.cos(bent) * 7, 19)}`
+              + `L${spot(right * Math.sin(bent) * out, -Math.cos(bent) * out + step * 0.45, 43 + lifted * 7)}`
+              + `L${spot(right * Math.sin(foot) * reach, -Math.cos(foot) * reach + step, lifted * 13)}`;
+          });
+        }
+        const body = bodies[side];
+        body.legs.forEach((path) => path.setAttribute('d', d));
+        // Thân xoay theo hướng đi, hơi nhún theo bước chân
+        const high = 21 + Math.sin(clock * Math.PI * 4) * 1.5 * stride;
+        body.trunk.setAttribute('transform', `translate(0 ${(sink - high * stand).toFixed(1)}) scale(1 ${tilt.toFixed(3)}) rotate(${facing.toFixed(1)})`);
+        body.shade.style.opacity = side ? 0 : stand.toFixed(2);
+      }
+      const thread = (d) => threads.forEach((path) => path.setAttribute('d', d));
+      let moving = false;
+      const walking = (on) => { moving = on; };
+
+      // Mỗi khung chỉ cộng tối đa 60ms để quay lại tab cũ thì không nhảy cóc
+      const play = (duration, paint, main = true) => new Promise((done) => {
+        let time = 0, last = performance.now();
+        requestAnimationFrame(function frame(now) {
+          const dt = Math.min(Math.max(now - last, 0), 60);
+          time += dt;
+          last = now;
+          const t = Math.min(time / duration, 1);
+          paint(t);
+          if (main) pose(dt);
+          if (t < 1) requestAnimationFrame(frame);
+          else done();
+        });
+      });
+
+      async function turn(to) {
+        const from = angle, end = from + ((to - from) % 360 + 540) % 360 - 180;
+        await play(60 + Math.abs(end - from) * 1.8, (t) => show(...px(at), mix(from, end, ease(t))));
+        angle = end;
+      }
+
+      async function walk(...to) {
+        const from = at, a = px(from), b = px(to);
+        if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 1) return;
+        const first = angle, time = Math.hypot(b[0] - a[0], b[1] - a[1]) / SPEED * 1000;
+        // Vừa đi vừa xoay theo hướng mới, không đứng khựng lại ở mỗi khúc quanh
+        const bend = ((headingTo(a, b) - first) % 360 + 540) % 360 - 180;
+        const turning = Math.min(1, (120 + Math.abs(bend) * 3) / time);
+        walking(true);
+        await play(time, (t) => {
+          const [x0, y0] = px(from), [x1, y1] = px(to);
+          show(mix(x0, x1, t), mix(y0, y1, t), first + bend * ease(Math.min(1, t / turning)));
+        });
+        angle = first + bend;
+        at = to;
+      }
+
+      // Bám mép, lật người qua mặt bên kia của tấm logo
+      async function over(x, y) {
+        const out = x >= 100 ? 90 : x <= 0 ? -90 : 0;       // hướng ra ngoài
+        const nx = out / 90, ny = out ? 0 : -1;
+        const near = (k) => {
+          const [ex, ey] = px([x, y]);
+          return [ex - nx * size * 0.32 * k, ey - ny * size * 0.32 * k];
+        };
+        standTo = 0.15;
+        const [ix, iy] = near(1);
+        const inside = [ix / width * 100, iy / height * 100];
+        await walk(...inside);
+        await turn(out);
+        await play(330, (t) => show(...near(1 - t), out, 1, 1 - 0.7 * t * t));
+        goTo(1 - side);
+        angle = out + 180;
+        await play(330, (t) => show(...near(t), angle, 1, 1 - 0.7 * (1 - t) * (1 - t)));
+        at = inside;
+      }
+
+      // Đứng lại bắn tơ, tơ bay tới nơi thì bung thành tấm mạng rồi tan dần.
+      // Nhện không đu theo mà bò tiếp ngay
+      async function shootWeb(...to) {
+        const spread = (scale, turned) => {
+          const [x, y] = px(to);
+          web.style.transform = `translate(${x}px, ${y}px) rotate(${turned}deg) scale(${scale})`;
+        };
+        walking(true);
+        await turn(headingTo(px(at), px(to)));
+        walking(false);
+        await play(260, (t) => show(...px(at), angle, 1 - 0.2 * Math.sin(t * Math.PI)));
+        silk.style.opacity = 1;
+        await play(240, (t) => {
+          const [x0, y0] = px(at), [x1, y1] = px(to), tail = Math.max(0, t * 1.6 - 0.6);
+          thread(`M${mix(x0, x1, tail)} ${mix(y0, y1, tail)}L${mix(x0, x1, t)} ${mix(y0, y1, t)}`);
+        });
+        silk.style.opacity = 0;
+        spread(0, 25);
+        web.style.opacity = 1;
+        // Bung quá tay một chút rồi co về cho giống tơ căng
+        await play(420, (t) => spread(ease(t) + 0.25 * Math.sin(t * Math.PI) * t, 25 * (1 - ease(t))));
+        play(4200, (t) => { web.style.opacity = Math.min(1, (1 - t) * 3); }, false);
+        await play(350, () => {});
+      }
+
+      // Vừa trèo qua mép trên ra trước: thả tơ xuống, đu qua đu lại rồi leo lên lại
+      async function swing() {
+        const x = at[0], start = at[1] / 100, WIDE = 50 * Math.PI / 180;
+        const hang = (down, sway, turned = 180) => {
+          const [hx, hy] = px([x, 0]), rope = height * mix(start, 0.58, down);
+          const bx = hx - Math.sin(sway) * rope, by = hy + Math.cos(sway) * rope;
+          thread(`M${hx} ${hy}L${bx} ${by}`);
+          show(bx, by, turned + sway * 180 / Math.PI);
+        };
+        standTo = 0;
+        await turn(180);
+        walking(false);
+        silk.style.opacity = 1;
+        await play(450, (t) => hang(ease(t), 0));
+        stand = 0;
+        drawn = -1;
+        hung = true;
+        await play(5600, (t) => hang(1, WIDE * Math.min(1, 1.5 * Math.sin(t * Math.PI)) * Math.sin(t * Math.PI * 8)));
+        hung = false;
+        walking(true);
+        await play(260, (t) => hang(1, 0, 180 + 180 * ease(t)));
+        await play(600, (t) => hang(1 - t, 0, 360));
+        silk.style.opacity = 0;
+        angle = 0;
+      }
+
+      const DO = { walk, over, swing, web: shootWeb };
+      (async () => {
+        goTo(0);
+        show(...px(at), 90, 0);
+        angle = 90;
+        await play(600, () => {});
+        await play(400, (t) => show(...px(at), 90, ease(t)));
+        for (;;) for (const [act, ...to] of ACTS) await DO[act](...to);
+      })();
+    }
+
+    if (logo.complete && logo.naturalWidth) start();
+    else logo.addEventListener('load', start, { once: true });
+  })();
+</script>
