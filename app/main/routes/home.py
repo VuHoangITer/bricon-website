@@ -42,12 +42,12 @@ def index():
             is_active=True
         ).order_by(Category.name).all()
 
-    # Blog - chỉ load nếu feature enabled
+    # Blog mới nhất - chỉ load nếu feature enabled
     featured_blogs = []
     if is_feature_enabled('blogs'):
         featured_blogs = (Blog.query
                           .options(load_only(Blog.slug, Blog.title, Blog.created_at, Blog.image))
-                          .filter_by(is_featured=True, is_active=True)
+                          .filter_by(is_active=True)
                           .order_by(Blog.created_at.desc())
                           ).limit(3).all()
 

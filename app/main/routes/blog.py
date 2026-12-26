@@ -1,9 +1,13 @@
+import random
+
 from flask import abort, render_template, request, redirect, url_for
 from app.main import main_bp
+from app.main.blog_tags import blog_tags
 from app.main.view_counter import count_view
 from app.models.content import BLOG_TOPICS, Blog, FAQ
+from app.models.product import Category
 from app.models.settings import get_setting
-from sqlalchemy import case, or_
+from sqlalchemy import case, func, or_
 from sqlalchemy.orm import joinedload, load_only
 from app.models.features import feature_required
 
@@ -13,6 +17,26 @@ MOVED_BLOGS = {
     'vinhomes-golden-river-ba-son-du-an-tin-dung-keo-dan-gach-keo-cha-ron-tu-bricon':
         ('main.project_detail', 'vinhomes-golden-river-ba-son'),
 }
+
+
+def sidebar_blogs(shown_ids, current_id=None):
+    """
+    Bài cho cột bên phải, tự chọn theo lượt xem:
+    - 5 bài đọc nhiều nhất
+    - 3 bài ngẫu nhiên trong 12 bài ít người đọc nhất, để kéo lượt xem.
+      Không lặp lại bài đang hiện trên trang (shown_ids); mỗi lần tải trang một khác.
+    """
+    query = (Blog.query
+             .options(load_only(Blog.slug, Blog.title, Blog.image, Blog.views, Blog.topic))
+             .filter(Blog.is_active.is_(True)))
+    views = func.coalesce(Blog.views, 0)
+
+    popular = query.filter(Blog.id != current_id) if current_id else query
+    popular = popular.order_by(views.desc(), Blog.id.desc()).limit(5).all()
+
+    hidden = set(shown_ids) | {b.id for b in popular}
+    quiet = query.filter(Blog.id.notin_(hidden)).order_by(views, Blog.id.desc()).limit(12).all()
+    return popular, random.sample(quiet, min(3, len(quiet)))
 
 
 @main_bp.route('/tin-tuc')
@@ -32,7 +56,7 @@ def blog(category_slug=None):
         joinedload(Blog.author_obj),
         load_only(
             Blog.id, Blog.slug, Blog.title, Blog.excerpt, Blog.image,
-            Blog.created_at, Blog.updated_at, Blog.views, Blog.author, Blog.is_featured,
+            Blog.created_at, Blog.updated_at, Blog.views, Blog.author,
             Blog.topic
         )
     )
@@ -65,17 +89,13 @@ def blog(category_slug=None):
 
     blogs = pagination.items
 
-    # Bài viết nổi bật sidebar
-    featured_blogs = (Blog.query
-                      .options(load_only(Blog.slug, Blog.title, Blog.created_at, Blog.views, Blog.image))
-                      .filter_by(is_featured=True, is_active=True)
-                      .order_by(Blog.created_at.desc())
-                      ).limit(5).all()
+    popular_blogs, suggested_blogs = sidebar_blogs([b.id for b in blogs])
 
     return render_template('public/tin_tuc/blogs.html',
                            blogs=blogs,
                            pagination=pagination,
-                           featured_blogs=featured_blogs,
+                           popular_blogs=popular_blogs,
+                           suggested_blogs=suggested_blogs,
                            current_topic=category_slug,
                            current_search=search)
 
@@ -104,32 +124,21 @@ def blog_detail(slug):
                      .order_by(case((Blog.topic == blog.topic, 0), else_=1), Blog.created_at.desc())
                      ).limit(2).all()
 
-    # ===== THÊM PHẦN NÀY: Tin tức nổi bật cho sidebar =====
-    featured_blogs = (Blog.query
-                      .options(load_only(Blog.slug, Blog.title, Blog.created_at, Blog.views, Blog.image))
-                      .filter(Blog.id != blog.id, Blog.is_active == True)  # Loại bỏ bài hiện tại
-                      .filter_by(is_featured=True)  # Ưu tiên bài được đánh dấu featured
-                      .order_by(Blog.views.desc(), Blog.created_at.desc())  # Sắp xếp theo views
-                      ).limit(5).all()
+    popular_blogs, suggested_blogs = sidebar_blogs([blog.id] + [b.id for b in related_blogs], current_id=blog.id)
 
-    # Nếu không đủ 5 bài featured, lấy thêm bài mới nhất
-    if len(featured_blogs) < 5:
-        additional_blogs = (Blog.query
-                            .options(load_only(Blog.slug, Blog.title, Blog.created_at, Blog.views, Blog.image))
-                            .filter(
-            Blog.id != blog.id,
-            Blog.is_active == True,
-            Blog.id.notin_([b.id for b in featured_blogs])  # Loại bỏ bài đã có
-        )
-                            .order_by(Blog.created_at.desc())
-                            ).limit(5 - len(featured_blogs)).all()
-        featured_blogs.extend(additional_blogs)
-    # =========================================================
+    # Tag tự chọn theo nội dung bài
+    others = (Blog.query
+              .options(load_only(Blog.title, Blog.excerpt))
+              .filter(Blog.id != blog.id, Blog.is_active.is_(True))
+              ).all()
+    categories = [name for name, in Category.query.filter_by(is_active=True).with_entities(Category.name)]
 
     return render_template('public/tin_tuc/blog_detail.html',
                            blog=blog,
                            related_blogs=related_blogs,
-                           featured_blogs=featured_blogs)  # Thêm featured_blogs
+                           tags=blog_tags(blog, others, categories),
+                           popular_blogs=popular_blogs,
+                           suggested_blogs=suggested_blogs)
 
 
 @main_bp.route('/cau-hoi-thuong-gap')

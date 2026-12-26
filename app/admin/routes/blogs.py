@@ -77,7 +77,6 @@ def add_blog():
             content=form.content.data,
             image=image_path,
             author=form.author.data or current_user.username,
-            is_featured=form.is_featured.data,
         )
 
         # ==================== XỬ LÝ PUBLISH MODE ====================
@@ -167,7 +166,6 @@ def edit_blog(id):
         blog.excerpt = form.excerpt.data
         blog.content = form.content.data
         blog.author = form.author.data
-        blog.is_featured = form.is_featured.data
 
         # ==================== XỬ LÝ PUBLISH MODE ====================
         publish_mode = form.publish_mode.data

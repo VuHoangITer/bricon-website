@@ -1,0 +1,173 @@
+{# Cột phải trang tin tức: bài đọc nhiều theo lượt xem và bài gợi ý ngẫu nhiên. Cần popular_blogs, suggested_blogs #}
+{% if popular_blogs %}
+<section class="blog-side">
+  <h2 class="blog-side-heading">Đọc nhiều nhất</h2>
+  <ol class="blog-rank">
+    {% for item in popular_blogs %}
+    <li>
+      <a href="{{ url_for('main.blog_detail', slug=item.slug) }}">
+        <span class="blog-rank-no" aria-hidden="true">{{ loop.index }}</span>
+        <span class="blog-side-text">
+          <span class="blog-side-title">{{ item.title }}</span>
+          <span class="blog-side-meta">{{ '{:,}'.format(item.views or 0).replace(',', '.') }} lượt xem</span>
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+{% if suggested_blogs %}
+<section class="blog-side">
+  <h2 class="blog-side-heading">Có thể bạn quan tâm</h2>
+  <div class="blog-pick">
+    {% for item in suggested_blogs %}
+    <a href="{{ url_for('main.blog_detail', slug=item.slug) }}" class="blog-pick-item">
+      {% if item.image %}
+      <img src="{{ item.image|cld(720 if loop.first else 240) }}" alt="" loading="lazy" />
+      {% endif %}
+      <span class="blog-side-text">
+        {% if item.topic_name %}<span class="blog-side-meta">{{ item.topic_name }}</span>{% endif %}
+        <span class="blog-side-title">{{ item.title }}</span>
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<style>
+  /* Máy tính: cột phải cuộn theo trang, hết cột thì dính lại ở đáy màn hình */
+  @media (min-width: 992px) {
+    .blog-side-col {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .blog-side-stick {
+      position: sticky;
+      bottom: 24px;
+      margin-top: auto;
+    }
+  }
+
+  .blog-side {
+    margin-bottom: 2rem;
+  }
+
+  .blog-side-heading {
+    margin: 0 0 4px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 18px !important; /* style.css ép section h2 to hơn */
+    font-weight: 700;
+    color: #111827;
+    position: relative;
+  }
+
+  .blog-side-heading::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 48px;
+    height: 3px;
+    background: #ffd600;
+  }
+
+  .blog-rank {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .blog-rank li + li {
+    border-top: 1px solid #f0f1f3;
+  }
+
+  .blog-rank a {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    text-decoration: none;
+  }
+
+  .blog-rank-no {
+    flex: 0 0 26px;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1;
+    text-align: center;
+    color: #d1d5db;
+  }
+
+  .blog-rank li:nth-child(-n + 3) .blog-rank-no {
+    color: #f5b800;
+  }
+
+  .blog-side-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .blog-side-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #1f2937;
+    transition: color 0.2s;
+  }
+
+  .blog-side a:hover .blog-side-title {
+    color: #b27b00;
+  }
+
+  .blog-side-meta {
+    font-size: 13px;
+    color: #6b7280;
+  }
+
+  .blog-pick {
+    padding-top: 14px;
+    display: grid;
+    gap: 16px;
+  }
+
+  .blog-pick-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    text-decoration: none;
+  }
+
+  .blog-pick-item img {
+    flex: 0 0 104px;
+    width: 104px;
+    aspect-ratio: 14 / 9;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #f3f4f6;
+  }
+
+  /* Bài gợi ý đầu tiên: ảnh lớn phía trên */
+  .blog-pick-item:first-child {
+    flex-direction: column;
+  }
+
+  .blog-pick-item:first-child img {
+    flex-basis: auto;
+    width: 100%;
+    border-radius: 12px;
+  }
+
+  .blog-pick-item:first-child .blog-side-title {
+    font-size: 16px;
+  }
+</style>

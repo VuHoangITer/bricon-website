@@ -68,69 +68,24 @@
       </div>
 
       <!-- Sidebar -->
-      <div class="col-lg-3 order-lg-2 order-2 mb-4 mb-lg-0">
+      <div class="col-lg-3 order-lg-2 order-2 mt-5 mt-lg-0 mb-4 mb-lg-0 blog-side-col">
         <!-- Search Box -->
-        <div class="card shadow-sm border-0 mb-4">
-          <div class="card-body">
-            <h6 class="fw-bold mb-3">
-              <i class="bi bi-search text-warning me-2"></i>Tìm kiếm
-            </h6>
-            <form action="{{ url_for('main.blog') }}" method="get">
-              <div class="input-group input-group-sm">
-                <input
-                  type="text"
-                  class="form-control"
-                  name="search"
-                  placeholder="Tìm bài viết..."
-                  aria-label="Tìm kiếm bài viết"
-                />
-                <button class="btn btn-warning" type="submit">
-                  <i class="bi bi-search"></i>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <div class="blog-side-stick">
+        <form action="{{ url_for('main.blog') }}" method="get" class="blog-search" role="search">
+          <input
+            type="search"
+            name="search"
+            value="{{ current_search }}"
+            placeholder="Tìm bài viết..."
+            aria-label="Tìm kiếm bài viết"
+          />
+          <button type="submit" aria-label="Tìm">
+            <i class="bi bi-search"></i>
+          </button>
+        </form>
 
-        <!-- Featured Blogs -->
-        {% if featured_blogs %}
-        <div class="card featured-blogs-card shadow-sm border-0">
-          <div class="card-header bg-white border-0 pb-0">
-            <div class="d-flex align-items-center justify-content-between">
-              <h6 class="fw-bold mb-0">
-                Tin Tức Nổi Bật
-              </h6>
-            </div>
-          </div>
-          <div class="list-group list-group-flush featured-blogs-list">
-            {% for fb in featured_blogs %}
-            <a
-              href="{{ url_for('main.blog_detail', slug=fb.slug) }}"
-              class="list-group-item list-group-item-action d-flex align-items-center px-3 py-2 featured-blog-item"
-            >
-              {% if fb.image %}
-              <div class="featured-thumb flex-shrink-0 me-2">
-                <img
-                  src="{{ fb.image|cld(240) }}"
-                  alt="{{ fb.title }}"
-                  class="img-fluid rounded"
-                />
-              </div>
-              {% endif %}
-              <div class="flex-grow-1">
-                <p class="featured-title mb-1 small fw-semibold text-dark">
-                  {{ fb.title }}
-                </p>
-                <div class="d-flex align-items-center small text-muted">
-                  <i class="bi bi-calendar me-1"></i>
-                  <span>{{ fb.created_at|vn_date }}</span>
-                </div>
-              </div>
-            </a>
-            {% endfor %}
-          </div>
+        {% include 'components/blog_sidebar.html' %}
         </div>
-        {% endif %}
       </div>
     </div>
   </div>
@@ -178,6 +133,37 @@
     color: #111827;
   }
 
+  .blog-search {
+    display: flex;
+    margin-bottom: 1.75rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .blog-search:focus-within {
+    border-color: #f5b800;
+    box-shadow: 0 0 0 3px rgba(255, 214, 0, 0.25);
+  }
+
+  .blog-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 6px 10px 18px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-size: 15px;
+  }
+
+  .blog-search button {
+    padding: 0 18px;
+    border: 0;
+    background: transparent;
+    color: #374151;
+  }
+
   .blog-topic {
     align-self: flex-start;
     margin-bottom: 8px;
@@ -219,51 +205,6 @@
       margin-bottom: 2rem;
     }
   }
-/* Featured Blogs Sidebar */
-.featured-blogs-card {
-  border-radius: 12px;
-}
-
-.featured-blogs-list .featured-blog-item {
-  border: 0;
-  border-left: 2px solid transparent;
-  background-color: transparent;
-  transition: all 0.2s ease;
-}
-
-.featured-blogs-list .featured-blog-item:hover {
-  background-color: #fff7e6; /* nhẹ màu vàng, hợp BRICON */
-  border-left-color: #ffc107;
-  transform: translateX(2px);
-}
-
-.featured-thumb {
-  width: 40px;
-  height: 40px;
-  overflow: hidden;
-  border-radius: 8px;
-  background: #f3f4f6;
-}
-
-.featured-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.featured-title {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;   /* tối đa 2 dòng */
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Sidebar trên mobile cách blog list một chút */
-@media (max-width: 991.98px) {
-  .sidebar-blog {
-    margin-top: 2rem;
-  }
-}
 .blog-card .card-text {
   font-size: 0.9rem;
   line-height: 1.5;

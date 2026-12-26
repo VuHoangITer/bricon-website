@@ -29,7 +29,6 @@ class BlogForm(FlaskForm):
         FileAllowed(['jpg', 'png', 'jpeg', 'gif', 'webp'], 'Chỉ chấp nhận ảnh!')
     ])
     author = StringField('Tác giả', validators=[Optional(), Length(max=100)])
-    is_featured = BooleanField('Tin nổi bật')
     is_active = BooleanField('Kích hoạt')
 
     # ==================== SCHEDULED PUBLISHING ====================

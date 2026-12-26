@@ -57,7 +57,6 @@
                         <th>Chuyên mục</th>
                         <th>Tác giả</th>
                         <th>Lượt xem</th>
-                        <th>Nổi bật</th>
                         <th>Trạng thái</th>
                         <th>Thời gian</th>
                         <th>Thao tác</th>
@@ -95,13 +94,6 @@
                         </td>
                         <td>
                             <i class="bi bi-eye"></i> {{ blog.views }}
-                        </td>
-                        <td>
-                            {% if blog.is_featured %}
-                            <i class="bi bi-star-fill text-warning" title="Nổi bật"></i>
-                            {% else %}
-                            <i class="bi bi-star text-muted"></i>
-                            {% endif %}
                         </td>
                         <td>
                             <span class="badge {{ blog.status_badge_class }}">

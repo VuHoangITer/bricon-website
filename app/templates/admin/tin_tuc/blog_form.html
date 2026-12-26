@@ -110,15 +110,6 @@
                             </div>
                         </div>
 
-                        <div class="col-md-6">
-                            <div class="form-check form-switch">
-                                {{ form.is_featured(class="form-check-input") }}
-                                <label class="form-check-label" for="{{ form.is_featured.id }}">
-                                    <i class="bi bi-star"></i> Đánh dấu là bài viết nổi bật
-                                </label>
-                            </div>
-                        </div>
-
                         <div class="col-12 mt-4">
                             {{ form.submit(class="btn btn-warning px-5") }}
                             <a href="{{ url_for('admin.blogs') }}" class="btn btn-secondary">Hủy</a>
