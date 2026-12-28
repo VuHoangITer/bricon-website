@@ -15,16 +15,16 @@ def contact():
         # Tạo contact mới
         contact = Contact(
             name=form.name.data,
-            email=form.email.data,
+            email='',  # form không hỏi email, nhưng cột này trong database bắt buộc có giá trị
             phone=form.phone.data,
-            subject=form.subject.data,
+            subject='Yêu cầu tư vấn',
             message=form.message.data
         )
 
         db.session.add(contact)
         db.session.commit()
 
-        flash('Cảm ơn bạn đã liên hệ! Chúng tôi sẽ phản hồi sớm nhất.', 'success')
+        flash('Bricon đã nhận được yêu cầu của bạn và sẽ gọi lại sớm nhất.', 'success')
         session['lead_sent'] = True  # để trang sau báo cho GA4 đúng một lần
         return redirect(url_for('main.contact'))
 

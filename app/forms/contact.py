@@ -1,28 +1,26 @@
 # ==================== FORM LIÊN HỆ ====================
+import re
 from flask_wtf import FlaskForm
-from wtforms import StringField, TextAreaField, SubmitField
-from wtforms.validators import DataRequired, Email, Length, Optional
+from wtforms import StringField, TextAreaField
+from wtforms.validators import DataRequired, Length, Regexp
+
+
+def clean_phone(value):
+    """Bỏ khoảng trắng, dấu chấm, gạch ngang và đổi +84 thành 0"""
+    return re.sub(r'^(\+84|0084|84)(?=\d{9})0?', '0', re.sub(r'[\s.\-()]', '', value or ''))
+
 
 class ContactForm(FlaskForm):
     """Form liên hệ từ khách hàng"""
     name = StringField('Họ và tên', validators=[
-        DataRequired(message='Vui lòng nhập họ tên'),
-        Length(min=2, max=100, message='Họ tên từ 2-100 ký tự')
+        DataRequired(message='Bạn cho Bricon biết tên nhé'),
+        Length(min=2, max=100, message='Họ tên từ 2 đến 100 ký tự')
     ])
-    email = StringField('Email', validators=[
-        Optional(),
-        Email(message='Email không hợp lệ')
+    phone = StringField('Số điện thoại', filters=[clean_phone], validators=[
+        DataRequired(message='Bricon cần số điện thoại để gọi lại'),
+        Regexp(r'^0\d{9,10}$', message='Số điện thoại chưa đúng, ví dụ: 0901180094')
     ])
-    phone = StringField('Số điện thoại', validators=[
-        DataRequired(message='Vui lòng nhập số điện thoại'),
-        Length(max=20)
+    message = TextAreaField('Bạn cần tư vấn gì?', validators=[
+        DataRequired(message='Bạn ghi giúp vài chữ cần tư vấn gì'),
+        Length(max=3000, message='Nội dung dài quá 3000 ký tự')
     ])
-    subject = StringField('Tiêu đề', validators=[
-        Optional(),
-        Length(max=200)
-    ])
-    message = TextAreaField('Nội dung', validators=[
-        DataRequired(message='Vui lòng nhập nội dung'),
-        Length(min=10, message='Nội dung tối thiểu 10 ký tự')
-    ])
-    submit = SubmitField('Gửi liên hệ')

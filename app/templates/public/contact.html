@@ -2,224 +2,249 @@
 {% block title %}Liên hệ - {{ get_setting('website_name', 'BRICON VIỆT NAM') }}{% endblock %}
 {% block meta_description %}{{ get_setting('contact_meta_description', 'Liên hệ Hoangvn') }}{% endblock %}
 
+{% block extra_css %}
+<style>
+  .lh {
+    padding: 8px 0 32px;
+    background: linear-gradient(#fffcf0, #fff);
+  }
+  /* Khung cao vừa phần còn lại của màn hình để thấy hết form, thông tin và bản đồ */
+  .lh-card {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 12px;
+    min-height: min(calc(100vh - 170px), 640px);
+    padding: 12px;
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(120, 90, 0, 0.06), 0 24px 60px -12px rgba(120, 90, 0, 0.16);
+  }
+  .lh-form {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 24px;
+  }
+  .lh-form h1 {
+    margin: 0 0 4px;
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #111827;
+  }
+  .lh-form > p { margin: 0 0 18px; color: #6b7280; }
+  .lh-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .lh-form label {
+    display: block;
+    margin: 0 0 6px 4px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #111827;
+  }
+  .lh-box { position: relative; margin-bottom: 16px; }
+  .lh-box > i {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    font-size: 17px;
+    line-height: 1.5;
+    color: #9ca3af;
+    transition: color 0.2s ease;
+  }
+  .lh-box:focus-within > i { color: #f59e0b; }
+  .lh-form input,
+  .lh-form textarea {
+    display: block;
+    width: 100%;
+    padding: 11px 14px 11px 44px;
+    border: 1.5px solid #ece9e0;
+    border-radius: 14px;
+    background: #fdfcf9;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #111827;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+  /* Ô nội dung giãn theo chiều cao khung */
+  .lh-form > div:last-of-type,
+  .lh-form > div:last-of-type .lh-box { display: flex; flex: 1; flex-direction: column; }
+  .lh-form textarea { flex: 1; min-height: 96px; resize: none; }
+  .lh-form input::placeholder,
+  .lh-form textarea::placeholder { color: #757575; }
+  .lh-form input:focus,
+  .lh-form textarea:focus {
+    border-color: #ffc107;
+    outline: 0;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.2);
+  }
+  .lh-form [aria-invalid] { border-color: #dc2626; }
+  .lh-error { margin: 7px 0 0 4px; font-size: 14px; color: #b91c1c; }
+  .lh-form button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 13px 34px;
+    border: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ffd400, #ffb300);
+    box-shadow: 0 10px 24px -8px rgba(255, 170, 0, 0.7);
+    font-size: 17px;
+    font-weight: 700;
+    color: #111827;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .lh-form button:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -8px rgba(255, 170, 0, 0.85); }
+  .lh-form button i { transition: transform 0.2s ease; }
+  .lh-form button:hover i { transform: translateX(4px); }
+  .lh-form button:disabled { opacity: 0.6; }
+
+  .lh-side { display: flex; flex-direction: column; gap: 12px; }
+  .lh-map {
+    position: relative;
+    flex: 1;
+    min-height: 190px;
+    overflow: hidden;
+    border-radius: 18px;
+  }
+  .lh-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lh-info {
+    display: grid;
+    gap: 14px;
+    padding: 18px 20px;
+    border-radius: 18px;
+    background: #fff8df;
+  }
+  .lh-info ul {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 14px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lh-info li { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; font-size: 16px; font-weight: 500; line-height: 1.45; color: #111827; }
+  .lh-info li > i {
+    display: grid;
+    place-items: center;
+    height: 40px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(120, 90, 0, 0.1);
+    font-size: 19px;
+    color: #f59e0b;
+  }
+  .lh-info li a { text-decoration: none; color: inherit; }
+  .lh-info li a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .lh-social { display: flex; gap: 10px; align-items: center; }
+  .lh-social a {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 17px;
+    text-decoration: none;
+    color: #fff;
+    transition: transform 0.2s ease;
+  }
+  .lh-social a:hover { transform: translateY(-3px); }
+  .lh-social b { font-size: 12px; }
+
+  @media (max-width: 991px) {
+    .lh-card { grid-template-columns: 1fr; }
+    .lh-map { min-height: 260px; }
+  }
+  @media (max-width: 767px) {
+    .lh { padding: 4px 0 36px; }
+    .lh-card { gap: 8px; padding: 8px; border-radius: 24px; }
+    .lh-form { padding: 16px 14px 18px; }
+    .lh-form h1 { font-size: 1.6rem; }
+    .lh-form > p { font-size: 15px; }
+    .lh-row { grid-template-columns: 1fr; }
+    .lh-side { gap: 8px; }
+    .lh-info { order: -1; padding: 18px 16px; }
+    .lh-info ul { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% macro field(f, icon) %}
+<div>
+  <label for="{{ f.id }}">{{ f.label.text }}</label>
+  <div class="lh-box">
+    <i class="bi bi-{{ icon }}"></i>
+    {% if f.errors %}
+    {{ f(required=True, autofocus=True, aria_invalid='true', aria_describedby=f.id ~ '-loi', **kwargs) }}
+    <p class="lh-error" id="{{ f.id }}-loi">{{ f.errors[0] }}</p>
+    {% else %}
+    {{ f(required=True, **kwargs) }}
+    {% endif %}
+  </div>
+</div>
+{% endmacro %}
+
 {% block content %}
-<div class="trang-lien-he-vn">
-    <!-- ==================== BREADCRUMB ==================== -->
-    <div class="page-header bg-light py-4">
-        <div class="container">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item">
-                        <a href="{{ url_for('main.index') }}">Trang chủ</a>
-                    </li>
-                    <li class="breadcrumb-item active" aria-current="page">Liên hệ</li>
-                </ol>
-            </nav>
-        </div>
-    </div>
-
-    <!-- ==================== CONTACT SECTION ==================== -->
-    <section class="py-5" itemscope itemtype="https://schema.org/ContactPage">
-        <div class="container">
-            <div class="row g-4">
-                <!-- Contact Form -->
-                <div class="col-lg-8">
-                    <div class="card shadow-sm border-0">
-                        <div class="card-body p-4">
-                            <h1 class="h3 fw-bold mb-4">
-                                <i class="bi bi-envelope text-warning me-2"></i>
-                                Liên Hệ Với Chúng Tôi
-                            </h1>
-                            <form method="POST" action="{{ url_for('main.contact') }}" class="contact-form">
-                                {{ form.hidden_tag() }}
-
-                                <div class="row g-3">
-                                    <div class="col-md-6">
-                                        <label class="form-label fw-semibold">Họ và tên *</label>
-                                        {{ form.name(class="form-control", placeholder="Nhập họ tên", required=True) }}
-                                        {% if form.name.errors %}
-                                        <div class="text-danger small mt-1">
-                                            {{ form.name.errors[0] }}
-                                        </div>
-                                        {% endif %}
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <label class="form-label fw-semibold">Email</label>
-                                        {{ form.email(class="form-control", placeholder="email@gmail.com",
-                                        required=False) }}
-                                        {% if form.email.errors %}
-                                        <div class="text-danger small mt-1">
-                                            {{ form.email.errors[0] }}
-                                        </div>
-                                        {% endif %}
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <label class="form-label fw-semibold">Số điện thoại *</label>
-                                        {{ form.phone(class="form-control", placeholder="Vui lòng nhập sdt",
-                                        required=True) }}
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <label class="form-label fw-semibold">Tiêu đề</label>
-                                        {{ form.subject(class="form-control", placeholder="Tiêu đề tin nhắn") }}
-                                    </div>
-
-                                    <div class="col-12">
-                                        <label class="form-label fw-semibold">Nội dung *</label>
-                                        {{ form.message(class="form-control", rows="5", placeholder="Nhập nội dung cần tư vấn...", required=True) }}
-                                        {% if form.message.errors %}
-                                        <div class="text-danger small mt-1">
-                                            {{ form.message.errors[0] }}
-                                        </div>
-                                        {% endif %}
-                                    </div>
-
-                                    <div class="col-12 d-flex justify-content-md-end">
-                                        {{ form.submit(class="btn btn-warning btn-lg px-5") }}
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Contact Info -->
-                <div class="col-lg-4">
-                    <div class="card shadow-sm border-0 mb-4 contact-info-card" itemscope
-                         itemtype="https://schema.org/LocalBusiness">
-                        <div class="card-body p-4">
-                            <h5 class="fw-bold mb-4">
-                                <i class="bi bi-info-circle text-warning me-2"></i>
-                                Thông tin liên hệ
-                            </h5>
-
-                            <div class="mb-3">
-                                <div class="d-flex align-items-start">
-                                    <i class="bi bi-geo-alt-fill text-warning fs-4 me-3"></i>
-                                    <div itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">
-                                        <h6 class="fw-bold mb-1">Địa chỉ</h6>
-                                        <p class="text-muted mb-0" itemprop="streetAddress">
-                                            {{ get_setting('address', '') }}
-                                        </p>
-                                        <meta itemprop="addressLocality" content="Hồ Chí Minh"/>
-                                        <meta itemprop="addressCountry" content="VN"/>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="mb-3">
-                                <div class="d-flex align-items-start">
-                                    <i class="bi bi-telephone-fill text-warning fs-4 me-3"></i>
-                                    <div>
-                                        <h6 class="fw-bold mb-1">Điện thoại</h6>
-                                        <p class="text-muted mb-0">
-                                            <a href="tel:{{ get_setting('hotline', '0901.180.094')|replace('.', '')|replace(' ', '') }}"
-                                               class="text-decoration-none text-muted" itemprop="telephone">
-                                                {{ get_setting('hotline', '0901.180.094') }}
-                                            </a>
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="mb-3">
-                                <div class="d-flex align-items-start">
-                                    <i class="bi bi-envelope-fill text-warning fs-4 me-3"></i>
-                                    <div>
-                                        <h6 class="fw-bold mb-1">Email</h6>
-                                        <p class="text-muted mb-0">
-                                            <a href="mailto:{{ get_setting('contact_email', 'info@bricon.vn') }}"
-                                               class="text-decoration-none text-muted" itemprop="email">
-                                                {{ get_setting('contact_email', 'info@bricon.vn') }}
-                                            </a>
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div>
-                                <div class="d-flex align-items-start">
-                                    <i class="bi bi-clock-fill text-warning fs-4 me-3"></i>
-                                    <div itemprop="openingHours">
-                                        <h6 class="fw-bold mb-1">Giờ làm việc</h6>
-                                        <p class="text-muted mb-0">
-                                            Thứ 2 - Thứ 7: 8:00 - 20:00<br/>
-                                            Chủ nhật: 9:00 - 18:00
-                                        </p>
-                                        <meta itemprop="openingHours" content="Mo-Sa 08:00-20:00"/>
-                                        <meta itemprop="openingHours" content="Su 09:00-18:00"/>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <meta itemprop="name" content="{{ get_setting('website_name', 'BRICON VIỆT NAM') }}"/>
-                            <meta itemprop="url" content="{{ get_setting('main_url', request.url_root) }}"/>
-                            <meta itemprop="image"
-                                  content="{{ get_setting('logo_url', url_for('static', filename='img/logo.png', _external=True)) }}"/>
-                        </div>
-                    </div>
-
-                    <!-- Social Links Card -->
-                    <div class="card shadow-sm border-0 contact-info-card">
-                        <div class="card-body p-4">
-                            <h5 class="fw-bold mb-3">
-                                <i class="bi bi-share text-warning me-2"></i>
-                                Kết nối với chúng tôi
-                            </h5>
-                            <!-- social-links -->
-                            <div class="d-flex gap-3 social-links">
-                                {% if get_setting('facebook_url') %}
-                                <a href="{{ get_setting('facebook_url') }}" target="_blank"
-                                   class="btn btn-outline-primary rounded-circle" style="width: 45px; height: 45px"
-                                   title="Facebook" aria-label="Facebook">
-                                    <i class="bi bi-facebook"></i>
-                                </a>
-                                {% endif %}
-                                {% if get_setting('zalo_url') %}
-                                <a href="{{ get_setting('zalo_url') }}" target="_blank"
-                                   class="btn btn-outline-info rounded-circle" style="width: 45px; height: 45px"
-                                   title="Zalo" aria-label="Zalo">
-                                    <i class="bi bi-telephone"></i>
-                                </a>
-                                {% endif %}
-                                {% if get_setting('youtube_url') %}
-                                <a href="{{ get_setting('youtube_url') }}" target="_blank"
-                                   class="btn btn-outline-danger rounded-circle" style="width: 45px; height: 45px"
-                                   title="YouTube" aria-label="YouTube">
-                                    <i class="bi bi-youtube"></i>
-                                </a>
-                                {% endif %}
-                                {% if get_setting('tiktok_url') %}
-                                <a href="{{ get_setting('tiktok_url') }}" target="_blank"
-                                   class="btn btn-outline-dark rounded-circle" style="width: 45px; height: 45px"
-                                   title="TikTok" aria-label="TikTok">
-                                    <i class="bi bi-tiktok"></i>
-                                </a>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Google Map -->
-            {% if get_setting('google_maps') %}
-            <div class="mt-5">
-                <h3 class="fw-bold mb-4">
-                    <i class="bi bi-map text-warning me-2"></i>
-                    Bản đồ chỉ đường
-                </h3>
-                <div class="ratio ratio-21x9 rounded overflow-hidden shadow map-container">
-                    {{ get_setting('google_maps') | safe }}
-                </div>
-            </div>
-            {% endif %}
-        </div>
-    </section>
+{% set hotline = get_setting('hotline', '0901.180.094') %}
+{% set email = get_setting('contact_email', 'info@bricon.vn') %}
+<div class="page-header bg-light py-4">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Trang chủ</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Liên hệ</li>
+      </ol>
+    </nav>
+  </div>
 </div>
 
+<section class="lh">
+  <div class="container">
+    <div class="lh-card">
+      <form class="lh-form" id="lhForm" method="POST" action="{{ url_for('main.contact') }}">
+        <h1>Liên hệ với Bricon</h1>
+        <p>Để lại số điện thoại, Bricon gọi lại tư vấn cho bạn.</p>
+        {{ form.hidden_tag() }}
+        <div class="lh-row">
+          {{ field(form.name, 'person', autocomplete='name', maxlength=100, placeholder='Nhập họ tên') }}
+          {{ field(form.phone, 'telephone', type='tel', autocomplete='tel', maxlength=20, placeholder='Nhập số điện thoại') }}
+        </div>
+        {{ field(form.message, 'chat-left-text', maxlength=3000, placeholder='Bạn làm hạng mục nào, diện tích bao nhiêu, cần loại keo gì?') }}
+        <button type="submit">Gửi yêu cầu <i class="bi bi-arrow-right"></i></button>
+      </form>
+
+      <div class="lh-side">
+        {% if get_setting('google_maps') %}
+        <div class="lh-map">{{ get_setting('google_maps')|safe }}</div>
+        {% endif %}
+        <div class="lh-info">
+          <ul>
+            <li><i class="bi bi-telephone-fill"></i><a href="tel:{{ hotline|replace('.', '')|replace(' ', '') }}">{{ hotline }}</a></li>
+            <li><i class="bi bi-envelope-fill"></i><a href="mailto:{{ email }}">{{ email }}</a></li>
+            <li><i class="bi bi-clock-fill"></i><span>Thứ 2 - Thứ 7: 8:00 - 20:00<br />Chủ nhật: 9:00 - 18:00</span></li>
+            <li><i class="bi bi-geo-alt-fill"></i><span>{{ get_setting('address', '') }}</span></li>
+          </ul>
+          <div class="lh-social">
+            {% for name, icon, color in [('Zalo', None, '#0068ff'), ('Facebook', 'facebook', '#1877f2'), ('YouTube', 'youtube', '#e62117'), ('TikTok', 'tiktok', '#111')] if get_setting(name|lower ~ '_url') %}
+            <a href="{{ get_setting(name|lower ~ '_url') }}" target="_blank" rel="noopener" aria-label="{{ name }}" title="{{ name }}" style="background: {{ color }}">{% if icon %}<i class="bi bi-{{ icon }}"></i>{% else %}<b>Zalo</b>{% endif %}</a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* Khóa nút sau khi bấm để khách không gửi trùng hai lần */
+  document.getElementById("lhForm").addEventListener("submit", function () {
+    this.querySelector("button").disabled = true;
+  });
+  /* Bấm nút lùi về trang này thì mở lại nút gửi */
+  window.addEventListener("pageshow", function () {
+    document.querySelector("#lhForm button").disabled = false;
+  });
+</script>
 
 <!-- ==================== SCHEMA.ORG - CONTACT PAGE ==================== -->
 <script type="application/ld+json">{{ {
