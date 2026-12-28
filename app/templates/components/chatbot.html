@@ -22,12 +22,12 @@
 {% endif %}
 {% endmacro %}
 
-<!-- Lời chào cạnh nút bot, tự hiện rồi tự ẩn -->
+<!-- Lời chào phía trên nút bot, tự hiện rồi tự ẩn -->
 <div class="chatbot-hello" id="chatbotHello" role="status" hidden>
   <button type="button" class="chatbot-hello-text" id="chatbotHelloOpen">
-    Chào anh/chị 👋 Cần trợ giúp gì cứ hỏi em nhé!
+    <strong>Bricon AI Bot xin chào!</strong>
+    <span>Em có thể giúp gì cho anh/chị ạ?</span>
   </button>
-  <button type="button" class="chatbot-hello-close" id="chatbotHelloClose" aria-label="Ẩn lời chào">×</button>
 </div>
 
 <button
@@ -84,22 +84,31 @@
     object-fit: cover;
   }
 
-  /* Lời chào */
+  /* Lời chào: bật ra từ đầu con bot */
   .chatbot-hello {
     position: fixed;
-    left: 88px;
-    bottom: 27px;
+    left: 22px;
+    bottom: 94px;
     z-index: 9998;
-    display: flex;
-    align-items: center;
-    max-width: 250px;
-    background: #fff;
-    border: 1px solid #f1d58a;
-    border-radius: 14px 14px 14px 4px;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
+    max-width: calc(100vw - 28px);
+    background: #1c1c1c;
+    border-radius: 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
     opacity: 0;
-    transform: translateX(-8px);
-    transition: opacity 0.3s ease, transform 0.3s ease;
+    transform: scale(0.4);
+    transform-origin: 28px calc(100% + 10px);
+    transition: opacity 0.2s ease, transform 0.35s cubic-bezier(0.3, 1.5, 0.6, 1);
+  }
+  .chatbot-hello::after {
+    content: "";
+    position: absolute;
+    left: 20px;
+    bottom: -7px;
+    width: 16px;
+    height: 16px;
+    background: #1c1c1c;
+    border-radius: 0 0 3px;
+    transform: rotate(45deg);
   }
   .chatbot-hello[hidden],
   body.chatbot-open .chatbot-hello {
@@ -109,28 +118,39 @@
     opacity: 1;
     transform: none;
   }
-  .chatbot-hello button {
+  .chatbot-hello-text {
+    padding: 14px 20px 15px;
     border: 0;
     background: none;
-    color: #222;
-  }
-  .chatbot-hello-text {
-    padding: 10px 0 10px 14px;
-    font-size: 14px;
-    line-height: 1.4;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.45;
     text-align: left;
+    color: #fff;
   }
-  .chatbot-hello-close {
-    flex: 0 0 34px;
-    align-self: stretch;
-    font-size: 18px;
-    line-height: 1;
+  .chatbot-hello-text strong,
+  .chatbot-hello-text span {
+    display: block;
+  }
+  .chatbot-hello-text strong {
+    font-weight: 700;
+    color: #ffd400;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chatbot-hello { transition: none; }
   }
   @media (max-width: 768px) {
     .chatbot-hello {
-      left: 76px;
-      bottom: 90px;
-      max-width: 230px;
+      left: 14px;
+      bottom: 154px;
+      transform-origin: 26px calc(100% + 10px);
+    }
+    .chatbot-hello::after {
+      left: 18px;
+    }
+    .chatbot-hello-text {
+      padding: 12px 16px 13px;
+      font-size: 15px;
     }
   }
   @media print {
@@ -278,7 +298,7 @@
     setInterval(move, 4000);
   })();
 
-  // Lời chào: hiện sau 2 giây, tự ẩn sau 6 giây, mỗi lượt vào web chỉ chào một lần
+  // Lời chào: hiện sau 2 giây, tự ẩn sau 8 giây, mỗi lượt vào web chỉ chào một lần
   document.addEventListener("DOMContentLoaded", function () {
     var hello = document.getElementById("chatbotHello");
     try {
@@ -292,7 +312,6 @@
       setTimeout(function () { hello.hidden = true; }, 300);
     }
 
-    document.getElementById("chatbotHelloClose").addEventListener("click", hide);
     document.getElementById("chatbotHelloOpen").addEventListener("click", function () {
       hide();
       document.getElementById("chatbotButton").click();
@@ -304,7 +323,7 @@
       hello.hidden = false;
       hello.offsetWidth; // để trình duyệt chạy hiệu ứng hiện ra
       hello.classList.add("show");
-      setTimeout(hide, 6000);
+      setTimeout(hide, 8000);
     }, 2000);
   });
 </script>
