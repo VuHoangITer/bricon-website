@@ -1,12 +1,357 @@
 {% extends 'layouts/base.html' %}
 
-{% block title %}Giới thiệu - {{ get_setting('website_name', 'BRICON VIỆT NAM') }}{% endblock %}
+{% block title %}Về Bricon Việt Nam: keo dán gạch, chà ron, chống thấm từ 2012{% endblock %}
 
 {% block meta_description %}
 {{ get_setting('about_meta_description', 'Về chúng tôi - Bricon Việt Nam, thương hiệu keo dán gạch, keo chà ron và giải pháp chống thấm dành cho công trình Việt.') }}
 {% endblock %}
 
 {% block extra_css %}
+<style>
+  .ab { padding: 56px 0; }
+  .ab-soft { background: #f8f9fb; }
+  .ab p { line-height: 1.65; }
+  .ab .ab-h {
+    margin: 0 0 8px;
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: #111827;
+  }
+  .ab-lead {
+    max-width: 640px;
+    margin: 0 0 28px;
+    color: #4b5563;
+  }
+  .ab img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Mở đầu */
+  .ab-hero {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .ab-hero h1 {
+    margin: 0 0 16px;
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1.22;
+    text-wrap: balance;
+    color: #111827;
+  }
+  .ab-hero p {
+    margin: 0 0 24px;
+    font-size: 1.06rem;
+    color: #4b5563;
+  }
+  .ab-photo {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 20px;
+  }
+  .ab-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .ab-btn {
+    padding: 13px 22px;
+    border: 1px solid #1c1c1c;
+    border-radius: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    color: #1c1c1c;
+    transition: background 0.2s ease;
+  }
+  .ab-btn:hover {
+    background: #f1f2f4;
+    color: #1c1c1c;
+  }
+  .ab-btn-main {
+    background: #1c1c1c;
+    color: #ffd400;
+  }
+  .ab-btn-main:hover {
+    background: #333;
+    color: #ffd400;
+  }
+
+  /* Số liệu */
+  .ab-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    margin: 48px 0 0;
+    padding: 24px 0 0;
+    border-top: 1px solid #e5e7eb;
+    list-style: none;
+  }
+  .ab-stats li + li {
+    padding-left: 28px;
+    border-left: 1px solid #e5e7eb;
+  }
+  .ab-stats strong {
+    display: block;
+    font-size: 2.3rem;
+    font-weight: 800;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    color: #111827;
+  }
+  .ab-stats span { color: #6b7280; }
+
+  /* Ảnh từ kho tới công trình */
+  .ab-shots {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-auto-rows: 218px;
+    gap: 14px;
+  }
+  .ab-shots figure {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 16px;
+  }
+  .ab-shots figure:first-child { grid-row: span 2; }
+  .ab-shots figcaption {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 44px 16px 12px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.75) 60%);
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  /* Vì sao chọn: ba ảnh, rê chuột vào ảnh nào thì ảnh đó mở rộng */
+  .ab-why {
+    display: flex;
+    gap: 14px;
+    height: 470px;
+  }
+  .ab-why article {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 20px;
+    transition: flex-grow 0.55s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .ab-why article:first-child { flex-grow: 1.7; }
+  .ab-why:hover article { flex-grow: 1; }
+  .ab-why article:hover { flex-grow: 1.7; }
+  .ab .ab-why img {
+    position: absolute;
+    inset: 0;
+  }
+  .ab-why article > div {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 110px 26px 24px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.82) 62%);
+    color: #fff;
+  }
+  .ab-why h3 {
+    margin: 0 0 6px;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .ab-why p {
+    max-width: 330px;
+    min-height: 4.95em;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  /* Video */
+  .ab-film {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 48px;
+    align-items: center;
+  }
+  .ab-film .ab-lead { margin-bottom: 24px; }
+  .ab-video {
+    overflow: hidden;
+    border-radius: 20px;
+  }
+
+  /* Đại lý: số theo tỉnh và tên cửa hàng chạy ngang */
+  .ab-deal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 32px;
+  }
+  .ab-deal .ab-lead { margin: 0; }
+  .ab .ab-stats-deal {
+    margin: 28px 0 32px;
+    padding-top: 28px;
+  }
+  .ab-names {
+    display: grid;
+    gap: 12px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+  .ab-names ul {
+    display: flex;
+    width: max-content;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    animation: ab-run 90s linear infinite;
+  }
+  .ab-names ul:nth-child(2) { animation-direction: reverse; }
+  .ab-names:hover ul { animation-play-state: paused; }
+  .ab-names li {
+    margin-right: 12px;
+    padding: 12px 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #fff;
+    white-space: nowrap;
+    font-weight: 600;
+    color: #1f2937;
+  }
+  .ab-names small {
+    margin-left: 8px;
+    font-size: 13px;
+    font-weight: 400;
+    color: #6b7280;
+  }
+  @keyframes ab-run {
+    to { transform: translateX(-50%); }
+  }
+
+  /* Tầm nhìn, sứ mệnh, cam kết */
+  .ab-vow {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 56px;
+    align-items: stretch;
+  }
+  .ab-vow-photo {
+    position: relative;
+    min-height: 460px;
+    overflow: hidden;
+    border-radius: 20px;
+  }
+  /* Ảnh cắt theo khung, cao bằng cột chữ */
+  .ab .ab-vow-photo img {
+    position: absolute;
+    inset: 0;
+  }
+  .ab-vow-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .ab-vow-text > div {
+    padding: 24px 0;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .ab-vow-text > div:first-child { padding-top: 0; }
+  section.ab .ab-vow-text h2 {
+    margin: 0 0 6px;
+    font-size: 1rem !important;
+    font-weight: 600;
+    color: #6b7280;
+  }
+  .ab-vow-text p {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.45;
+    color: #111827;
+  }
+  .ab-vow-text .ab-btns { margin-top: 28px; }
+
+  /* Hiện dần khi lướt tới; script gắn ab-wait lúc phần đó còn ở dưới màn hình */
+  .ab-show {
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .ab-show.ab-wait {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  @media (max-width: 991px) {
+    .ab-hero,
+    .ab-film,
+    .ab-vow {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    .ab-shots {
+      grid-template-columns: 1fr 1fr;
+      grid-auto-rows: 200px;
+    }
+    .ab-shots figure:first-child { grid-area: span 1 / span 2; }
+    /* Màn hình nhỏ: chữ nằm dưới ảnh để không che sản phẩm */
+    .ab-why { height: auto; }
+    .ab-why article,
+    .ab-why article:first-child,
+    .ab-why:hover article { flex-grow: 1; }
+    .ab .ab-why img {
+      position: static;
+      height: 210px;
+      border-radius: 20px;
+    }
+    .ab-why article { border-radius: 0; }
+    .ab-why article > div {
+      position: static;
+      padding: 14px 2px 0;
+      background: none;
+    }
+    .ab-why h3 { font-size: 1.2rem; color: #111827; }
+    .ab-why p { max-width: none; min-height: 0; color: #4b5563; }
+    .ab-vow-photo { min-height: 0; aspect-ratio: 16 / 10; }
+  }
+  @media (max-width: 767px) {
+    .ab { padding: 36px 0; }
+    section.ab .ab-h { font-size: 1.45rem !important; }
+    .ab-lead { margin-bottom: 20px; }
+    .ab-hero h1 { font-size: 1.8rem; }
+    .ab-hero p { font-size: 1rem; }
+    .ab-btn { flex: 1 1 auto; text-align: center; padding: 12px 16px; }
+    .ab-film .ab-btn,
+    .ab-deal .ab-btn { flex: none; }
+    .ab-stats {
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 0;
+      margin-top: 32px;
+    }
+    .ab-stats strong { font-size: 1.8rem; }
+    .ab-stats li + li { padding-left: 0; border-left: 0; }
+    .ab-stats li:nth-child(even) {
+      padding-left: 20px;
+      border-left: 1px solid #e5e7eb;
+    }
+    .ab-shots {
+      grid-template-rows: 210px;
+      grid-auto-rows: 138px;
+      gap: 10px;
+    }
+    .ab-shots figcaption { padding: 28px 12px 9px; font-size: 13px; }
+    .ab-why {
+      flex-direction: column;
+      gap: 24px;
+    }
+    .ab-why article { flex: none; }
+    .ab-names li { padding: 10px 14px; font-size: 14px; }
+    .ab-vow-text > div { padding: 18px 0; }
+    .ab-vow-text p { font-size: 1.1rem; }
+  }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -35,169 +380,204 @@
 
 <!-- ==================== SCHEMA.ORG - BREADCRUMB ==================== -->
 <script type="application/ld+json">{{ breadcrumb_ld(('Giới thiệu', site_url('main.about')))|jsonld }}</script>
-<!-- ==================== ABOUT CONTENT ==================== -->
-<section class="py-5 bg-white">
-  <div class="container">
-    <div class="row g-4 align-items-start">
-      <!-- Cột trái: giới thiệu ngắn gọn -->
-      <div class="col-lg-7">
-        <h1 class="h3 fw-bold mb-3">
-          Về Chúng Tôi
-        </h1>
-        <p class="mb-3">
-          Bricon Việt Nam là thương hiệu vật liệu xây dựng chuyên về
-          <strong>keo dán gạch</strong>, <strong>keo chà ron</strong> và
-          <strong>giải pháp chống thấm</strong> cho nhà ở dân dụng, công trình thương mại
-          và dự án xây dựng trên khắp Việt Nam.
-        </p>
-        <p class="mb-3">
-          Chúng tôi theo đuổi một mục tiêu rất rõ ràng: giúp chủ nhà, đội thợ và nhà thầu
-          <strong>dán gạch chắc – chà ron bền – chống thấm lâu dài</strong>
-          bằng những sản phẩm ổn định, dễ thi công, và được hỗ trợ kỹ thuật tận nơi khi cần.
-        </p>
-        <p class="mb-0">
-          Với nền tảng sản xuất trong nước và đội ngũ gắn bó nhiều năm với ngành keo dán gạch,
-          Bricon không chỉ bán sản phẩm, mà còn mang đến trọn bộ giải pháp:
-          từ tư vấn chọn keo, hướng dẫn thi công thực tế, đến chính sách bán hàng
-          dành riêng cho cửa hàng VLXD và đối tác phân phối.
-        </p>
-      </div>
+{% set hotline = get_setting('hotline') or '0901.180.094' %}
+{% set zalo = get_setting('zalo_url') or 'https://zalo.me/0901180094' %}
+{# Địa chỉ lấy chung chỗ với chân trang: Cài đặt, mỗi dòng một địa chỉ #}
+{% set places = [] %}
+{% for line in (get_setting('branch_addresses') or '').split('\n') if line.strip() %}{% set _ = places.append(line.strip()) %}{% endfor %}
 
-      <!-- Cột phải: thông tin nhanh -->
-      <div class="col-lg-5">
-        <div class="border rounded-3 p-3 p-md-4 bg-light">
-          <h3 class="h6 text-uppercase text-muted mb-3">Bricon trong 3 điểm</h3>
-          <ul class="list-unstyled mb-3">
-            <li class="d-flex mb-2">
-              <span class="me-2">▪</span>
-              <div>
-                <strong>Dòng sản phẩm cốt lõi</strong><br>
-                Keo dán gạch nội ngoại thất, keo chà ron, chống thấm cho sàn – tường – khu ẩm ướt.
-              </div>
-            </li>
-            <li class="d-flex mb-2">
-              <span class="me-2">▪</span>
-              <div>
-                <strong>Đối tượng phục vụ</strong><br>
-                Cửa hàng VLXD, đội thợ thi công, nhà thầu xây dựng, đơn vị thiết kế – thi công trọn gói.
-              </div>
-            </li>
-            <li class="d-flex">
-              <span class="me-2">▪</span>
-              <div>
-                <strong>Phương châm làm việc</strong><br>
-                Rõ ràng về chất lượng, minh bạch về chính sách, đồng hành lâu dài với đối tác.
-              </div>
-            </li>
-          </ul>
+<!-- ==================== MỞ ĐẦU ==================== -->
+<section class="ab">
+  <div class="container">
+    <div class="ab-hero">
+      <div>
+        <h1>Bricon Việt Nam, keo xây dựng và chống thấm từ năm 2012</h1>
+        <p>
+          Bricon sản xuất và phân phối <strong>keo dán gạch</strong>, <strong>keo chà ron</strong>
+          và <strong>chống thấm</strong> cho nhà ở, cửa hàng vật liệu xây dựng và nhà thầu trên cả nước.
+          Hàng dễ thi công, có kỹ thuật hỗ trợ tận nơi khi cần.
+        </p>
+        <div class="ab-btns">
+          <a class="ab-btn ab-btn-main" href="{{ url_for('main.products') }}">Xem sản phẩm</a>
+          <a class="ab-btn" href="{{ url_for('main.contact') }}">Liên hệ hợp tác</a>
         </div>
       </div>
+      <div class="ab-photo">
+        <img src="{{ asset_url('img/gioi-thieu/xe-bricon-giao-hang-cong-trinh.webp') }}" width="1100" height="825"
+             alt="Xe tải Bricon Việt Nam giao keo dán gạch tới công trình" fetchpriority="high" />
+      </div>
     </div>
+
+    <ul class="ab-stats">
+      <li><strong><b data-n="{{ current_year - 2012 }}">{{ current_year - 2012 }}</b> năm</strong><span>hoạt động, từ 2012</span></li>
+      {% if dealer_count %}
+      <li><strong data-n="{{ dealer_count }}">{{ dealer_count }}</strong><span>đại lý, cửa hàng</span></li>
+      {% endif %}
+      {% if places|length > 1 %}
+      <li><strong data-n="{{ places|length }}">{{ places|length }}</strong><span>cơ sở, có nhà máy riêng</span></li>
+      {% endif %}
+      <li><strong data-n="30">30</strong><span>màu keo chà ron bột</span></li>
+    </ul>
   </div>
 </section>
-{% include 'plug-in-section/videocompany.html' %}
-{% include 'plug-in-section/whychose.html' %}
-<!-- ==================== TẦM NHÌN – SỨ MỆNH – GIÁ TRỊ ==================== -->
-<section class="py-5 bg-light">
+
+<!-- ==================== TỪ KHO TỚI CÔNG TRÌNH ==================== -->
+<section class="ab ab-soft">
   <div class="container">
-    <div class="row g-4">
-      <div class="col-md-4">
-        <h3 class="h5 fw-bold mb-2">Tầm nhìn</h3>
-        <p class="mb-0">
-          Trở thành thương hiệu keo dán gạch, keo chà ron và giải pháp chống thấm
-          <strong>được tin dùng hàng đầu tại Việt Nam</strong>, gắn liền với những công trình bền vững
-          và thẩm mỹ lâu dài.
-        </p>
-      </div>
-      <div class="col-md-4">
-        <h3 class="h5 fw-bold mb-2">Sứ mệnh</h3>
-        <p class="mb-0">
-          Cung cấp giải pháp keo thi công <strong>đơn giản – hiệu quả – ổn định</strong>,
-          giúp thợ thi công làm việc dễ hơn, chủ nhà yên tâm hơn,
-          và cửa hàng – nhà thầu kinh doanh thuận lợi hơn.
-        </p>
-      </div>
-      <div class="col-md-4">
-        <h3 class="h5 fw-bold mb-2">Giá trị cốt lõi</h3>
-        <ul class="mb-0 ps-3">
-          <li>Trung thực trong chất lượng và chính sách.</li>
-          <li>Đồng hành cùng đối tác, hỗ trợ thực tế ngoài công trình.</li>
-          <li>Liên tục cải tiến theo phản hồi từ thị trường.</li>
-        </ul>
-      </div>
+    <h2 class="ab-h">Từ kho tới công trình</h2>
+    <p class="ab-lead">Ảnh chụp thật ở kho và trên đường giao hàng của Bricon.</p>
+    <div class="ab-shots">
+      {% for file, w, h, caption in [
+        ('kho-keo-dan-gach-bricon', 1000, 750, 'Keo dán gạch xếp sẵn trong kho'),
+        ('boc-keo-cha-ron-len-xe', 700, 525, 'Bốc keo chà ron lên xe'),
+        ('xe-tai-bricon-tai-kho', 700, 525, 'Xe nhận hàng tại kho'),
+        ('giao-keo-den-khu-biet-thu', 700, 525, 'Giao tới khu nhà phố'),
+        ('giao-keo-den-toa-nha-dang-xay', 700, 525, 'Giao tới tòa nhà mới'),
+      ] %}
+      <figure>
+        <img src="{{ asset_url('img/gioi-thieu/' ~ file ~ '.webp') }}" width="{{ w }}" height="{{ h }}" alt="{{ caption }}, Bricon Việt Nam" loading="lazy" />
+        <figcaption>{{ caption }}</figcaption>
+      </figure>
+      {% endfor %}
     </div>
   </div>
 </section>
 
-<!-- ==================== TẠI SAO CHỌN Bricon ==================== -->
-<section class="py-5 bg-white">
+<!-- ==================== VÌ SAO CHỌN BRICON ==================== -->
+<section class="ab">
   <div class="container">
-    <div class="row mb-4">
-      <div class="col-lg-8">
-        <h2 class="h4 fw-bold mb-2">Bricon luôn là thương hiệu mà mọi đối tác tin tưởng!</h2>
-        <p class="mb-0 text-muted">
-          Vì không chỉ giá hay chương trình khuyến mãi, mà vì Bricon hướng đến việc
-          làm cho công việc của thợ, của cửa hàng và nhà thầu <strong>nhẹ hơn và rõ ràng hơn</strong>.
-        </p>
-      </div>
+    <h2 class="ab-h">Vì sao thợ và cửa hàng chọn Bricon</h2>
+    <p class="ab-lead">Bricon lo từ chọn đúng loại keo tới lúc hoàn thiện công trình.</p>
+    <div class="ab-why ab-show">
+      {% for file, w, h, spot, title, text in [
+        ('gioi-thieu/thung-keo-cha-ron-bricon', 1100, 825, '20% 50%', 'Sản phẩm ổn định', 'Làm cho khí hậu và cách thi công ở Việt Nam, chú trọng độ bám dính và độ bền đường ron.'),
+        ('gioi-thieu/tho-tron-keo-cha-ron', 1200, 800, '78% 50%', 'Kỹ thuật hỗ trợ thật', 'Tư vấn chọn keo, tỷ lệ trộn, cách thi công và xử lý lỗi phát sinh ngay tại công trình.'),
+        ('gioi-thieu/ke-trung-bay-keo-bricon', 776, 1075, '80% 36%', 'Chính sách rõ ràng', 'Chiết khấu theo khu vực, hỗ trợ trưng bày và tài liệu hướng dẫn cho cửa hàng, nhà thầu.'),
+      ] %}
+      <article>
+        <img src="{{ asset_url('img/' ~ file ~ '.webp') }}" width="{{ w }}" height="{{ h }}" style="object-position: {{ spot }}" alt="{{ title }}, Bricon Việt Nam" loading="lazy" />
+        <div>
+          <h3>{{ title }}</h3>
+          <p>{{ text }}</p>
+        </div>
+      </article>
+      {% endfor %}
     </div>
+  </div>
+</section>
 
-    <div class="row g-4">
-      <div class="col-md-4">
-        <div class="h-100 border rounded-3 p-3 p-md-4">
-          <h3 class="h6 fw-bold mb-2">Sản phẩm ổn định</h3>
-          <p class="mb-0 small text-muted">
-            Công thức được nghiên cứu cho điều kiện khí hậu và thói quen thi công tại Việt Nam,
-            chú trọng độ bám dính, thời gian mở và độ bền ron sau khi hoàn thiện.
-          </p>
-        </div>
+<!-- ==================== VIDEO ==================== -->
+<section class="ab ab-soft">
+  <div class="container">
+    <div class="ab-film ab-show">
+      <div>
+        <h2 class="ab-h">Xem Bricon qua video</h2>
+        <p class="ab-lead">Giới thiệu nhanh về công ty và các dòng keo dán gạch, keo chà ron, chống thấm.</p>
+        {% if get_setting('youtube_url') %}
+        <a class="ab-btn d-inline-block" href="{{ get_setting('youtube_url') }}" target="_blank" rel="noopener">Xem thêm trên YouTube</a>
+        {% endif %}
       </div>
-
-      <div class="col-md-4">
-        <div class="h-100 border rounded-3 p-3 p-md-4">
-          <h3 class="h6 fw-bold mb-2">Hỗ trợ kỹ thuật thực tế</h3>
-          <p class="mb-0 small text-muted">
-            Đội ngũ hỗ trợ sẵn sàng giải đáp về cách chọn keo, tỷ lệ pha trộn, quy trình thi công
-            và xử lý lỗi thực tế trên công trình khi phát sinh.
-          </p>
-        </div>
-      </div>
-
-      <div class="col-md-4">
-        <div class="h-100 border rounded-3 p-3 p-md-4">
-          <h3 class="h6 fw-bold mb-2">Chính sách cho cửa hàng & nhà thầu</h3>
-          <p class="mb-0 small text-muted">
-            Linh hoạt theo đặc thù từng khu vực: chiết khấu, hỗ trợ vật phẩm trưng bày,
-            tài liệu hướng dẫn cho thợ, chương trình kích hoạt bán hàng theo mùa xây dựng.
-          </p>
+      <div class="ab-video">
+        <div class="ratio ratio-16x9">
+          <iframe src="https://www.youtube.com/embed/4Hm_h0nTCxY?rel=0" title="BRICON VIỆT NAM - Giới thiệu sản phẩm"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowfullscreen loading="lazy"></iframe>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ==================== LỜI CAM KẾT ==================== -->
-<section class="py-5 bg-light">
+{% if dealer_cities %}
+<!-- ==================== ĐẠI LÝ ==================== -->
+<section class="ab">
   <div class="container">
-    <div class="row g-4 align-items-center">
-      <div class="col-lg-10 mx-auto">
-        <h2 class="h4 fw-bold mb-3">Lời cam kết từ Bricon</h2>
-        <p class="mb-3">
-          Mỗi bao keo dán gạch, mỗi gói keo chà ron hay mỗi thùng chống thấm mang thương hiệu Bricon
-          khi xuất xưởng đều phải đáp ứng đồng thời hai yêu cầu:
-          <strong>dễ dùng với thợ</strong> và <strong>giữ được chất lượng công trình trong thời gian dài</strong>.
-        </p>
-        <p class="mb-3">
-          Chúng tôi lắng nghe phản hồi từ cửa hàng, thợ thi công và nhà thầu để điều chỉnh sản phẩm,
-          quy cách bao bì, cũng như chính sách bán hàng sao cho phù hợp thực tế,
-          chứ không chỉ trên lý thuyết.
-        </p>
-        <p class="mb-0">
-          Bricon mong muốn trở thành <strong>một phần nhỏ nhưng quan trọng</strong>
-          trong những công trình bền vững và đẹp mắt trên khắp Việt Nam.
-        </p>
+    <div class="ab-deal">
+      <div>
+        <h2 class="ab-h">{{ dealer_count }} đại lý, cửa hàng đang bán Bricon</h2>
+        <p class="ab-lead">Có mặt ở {{ dealer_cities|length }} tỉnh thành, nhiều nhất là các nơi dưới đây.</p>
+      </div>
+      <a class="ab-btn ab-btn-main" href="{{ url_for('main.distributors') }}">Tìm nơi gần bạn</a>
+    </div>
+    <ul class="ab-stats ab-stats-deal">
+      {% for city, names in dealer_cities[:4] %}
+      <li><strong data-n="{{ names|length }}">{{ names|length }}</strong><span>{{ 'TP. Hồ Chí Minh' if city == 'Hồ Chí Minh' else city }}</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {# Mỗi hàng lặp hai lần để chạy vòng không thấy chỗ nối #}
+  <div class="ab-names" aria-hidden="true">
+    {% for start in [0, 1] %}
+    <ul>
+      {% for _ in [1, 2] %}{% for name, city in dealer_names[start::2] %}
+      <li>{{ name }}<small>{{ city }}</small></li>
+      {% endfor %}{% endfor %}
+    </ul>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- ==================== TẦM NHÌN, SỨ MỆNH, CAM KẾT ==================== -->
+<section class="ab ab-soft">
+  <div class="container">
+    <div class="ab-vow ab-show">
+      <div class="ab-vow-photo">
+        <img src="{{ asset_url('img/bricon-vn.webp') }}" width="956" height="1276" style="object-position: 50% 66%" alt="Nhân viên Bricon bên quầy trưng bày keo chà ron, keo dán gạch" loading="lazy" />
+      </div>
+      <div class="ab-vow-text">
+        <div>
+          <h2>Tầm nhìn</h2>
+          <p>Trở thành thương hiệu keo dán gạch, keo chà ron và chống thấm được tin dùng hàng đầu tại Việt Nam.</p>
+        </div>
+        <div>
+          <h2>Sứ mệnh</h2>
+          <p>Làm ra sản phẩm đơn giản, hiệu quả, ổn định, để thợ làm dễ hơn và chủ nhà yên tâm hơn.</p>
+        </div>
+        <div>
+          <h2>Cam kết</h2>
+          <p>Trung thực về chất lượng và chính sách, lắng nghe thợ, cửa hàng, nhà thầu để cải tiến.</p>
+        </div>
+        <div class="ab-btns border-0 pb-0">
+          <a class="ab-btn ab-btn-main" href="tel:{{ hotline|replace('.', '')|replace(' ', '') }}">Gọi {{ hotline }}</a>
+          <a class="ab-btn" href="{{ zalo }}" target="_blank" rel="noopener">Chat Zalo</a>
+        </div>
       </div>
     </div>
   </div>
 </section>
+
+<script>
+  (function () {
+    if (!window.IntersectionObserver || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    function onSeen(box, part, run) {
+      new IntersectionObserver(function (entries, watcher) {
+        if (!entries[0].isIntersecting) return;
+        watcher.disconnect();
+        run();
+      }, { threshold: part }).observe(box);
+    }
+
+    // Số chạy lên một lần khi khách lướt tới; không chạy được thì vẫn hiện số đúng
+    document.querySelectorAll(".ab-stats").forEach(function (box) {
+      onSeen(box, 0.4, function () {
+        var start = performance.now(), items = box.querySelectorAll("[data-n]");
+        requestAnimationFrame(function step(now) {
+          var k = Math.min(1, Math.max(0, now - start) / 1100);
+          items.forEach(function (item) {
+            item.textContent = Math.round(item.dataset.n * (1 - Math.pow(1 - k, 3)));
+          });
+          if (k < 1) requestAnimationFrame(step);
+        });
+      });
+    });
+
+    // Các phần bên dưới hiện dần khi lướt tới
+    document.querySelectorAll(".ab-show").forEach(function (box) {
+      if (box.getBoundingClientRect().top < innerHeight) return;
+      box.classList.add("ab-wait");
+      onSeen(box, 0.12, function () { box.classList.remove("ab-wait"); });
+    });
+  })();
+</script>
 {% endblock %}

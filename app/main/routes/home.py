@@ -4,6 +4,7 @@ from app.models import Settings
 from app.models.product import Product, Category
 from app.models.media import Banner, Project
 from app.models.content import Blog
+from app.models.distributor import Distributor
 from app.models.popup import Popup  # ✅ THÊM import Popup
 from sqlalchemy.orm import load_only
 from app.models.settings import get_setting
@@ -73,7 +74,19 @@ def about():
     """Trang giới thiệu"""
     # ✅ THÊM: Load popup cho trang giới thiệu (nếu cần)
     g.popup = Popup.get_active_popup(page='all')
-    return render_template('public/about.html')
+    # Đại lý lấy thẳng từ trang đại lý, thêm bớt ở admin là số và tên tự đổi
+    dealers = {}
+    for name, city in (Distributor.query.filter_by(is_active=True)
+                       .order_by(Distributor.is_featured.desc(), Distributor.name)
+                       .with_entities(Distributor.name, Distributor.city)):
+        dealers.setdefault((city or '').replace('Thành phố ', '').strip(), []).append(name.strip())
+    dealer_count = sum(map(len, dealers.values()))
+    dealers.pop('', None)
+    dealer_cities = sorted(dealers.items(), key=lambda item: -len(item[1]))
+    # Vài tên mỗi tỉnh để chạy ngang trang, xen kẽ các tỉnh cho đều
+    dealer_names = [(names[i], city) for i in range(6) for city, names in dealer_cities if i < len(names)]
+    return render_template('public/about.html', dealer_count=dealer_count,
+                           dealer_cities=dealer_cities, dealer_names=dealer_names)
 
 
 def get_available_policies():
