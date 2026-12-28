@@ -1,0 +1,101 @@
+{# Ô ảnh dự án, dùng ở trang danh sách và mục dự án khác #}
+{% macro tile(project, big=False) %}
+<a class="da-tile{% if big %} da-big{% endif %}" href="{{ url_for('main.project_detail', slug=project.slug) }}">
+  <img src="{{ project.image|cld(1200 if big else 700) or url_for('static', filename='img/placeholder.jpg') }}" alt="{{ project.title }}" loading="{{ 'eager' if big else 'lazy' }}" decoding="async" />
+  <span class="da-text">
+    <strong>{{ project.title }}</strong>
+    <span>{{ [project.location, project.year]|select|join(', ') }}</span>
+    {% if project.products_used %}
+    <span class="da-used"><span>{% for line in project.products_used.splitlines()[:3] %}{{ line.split(' – ')[0] }}{% if not loop.last %}<br />{% endif %}{% endfor %}</span></span>
+    {% endif %}
+  </span>
+</a>
+{% endmacro %}
+
+{% macro styles() %}
+<style>
+  .da { padding: 40px 0 64px; }
+  .da-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 250px;
+    gap: 14px;
+  }
+  .da-tile {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #e5e7eb;
+  }
+  .da-big { grid-area: span 2 / span 2; }
+  .da-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .da-text {
+    position: absolute;
+    inset: auto 0 0;
+    display: block;
+    padding: 70px 16px 14px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.82) 70%);
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.88);
+  }
+  .da-text strong {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: 17px;
+    line-height: 1.35;
+    color: #fff;
+  }
+  .da-big .da-text { padding: 110px 24px 22px; font-size: 16px; }
+  .da-big strong { font-size: 27px; }
+  /* Tên sản phẩm Bricon trượt lên khi rê chuột; điện thoại không có chuột thì xem ở trang chi tiết */
+  .da-used {
+    display: grid;
+    grid-template-rows: 0fr;
+    color: #ffd400;
+    transition: grid-template-rows 0.35s ease;
+  }
+  .da-used > span {
+    overflow: hidden;
+    line-height: 1.55;
+  }
+  @media (hover: hover) {
+    .da-tile:hover img { transform: scale(1.06); }
+    .da-tile:hover .da-used { grid-template-rows: 1fr; }
+  }
+  .da-tile:focus-visible { outline: 3px solid #111827; outline-offset: 3px; }
+  .da-tile:focus-visible .da-used { grid-template-rows: 1fr; }
+
+  .da-btn {
+    display: inline-block;
+    padding: 13px 22px;
+    border-radius: 12px;
+    background: #1c1c1c;
+    font-weight: 700;
+    text-decoration: none;
+    color: #ffd400;
+  }
+  .da-btn:hover { background: #000; color: #ffd400; }
+
+  @media (max-width: 991px) {
+    .da-grid { grid-template-columns: 1fr 1fr; grid-auto-rows: 220px; }
+  }
+  @media (max-width: 767px) {
+    .da { padding: 24px 0 40px; }
+    .da-grid { grid-auto-rows: 168px; gap: 10px; }
+    .da-big { grid-area: span 1 / span 2; }
+    .da-grid:has(.da-big) { grid-template-rows: 230px; }
+    .da-tile { border-radius: 14px; }
+    .da-text,
+    .da-big .da-text { padding: 50px 12px 10px; font-size: 13px; }
+    .da-text strong { font-size: 14px; }
+    .da-big strong { font-size: 19px; }
+  }
+</style>
+{% endmacro %}

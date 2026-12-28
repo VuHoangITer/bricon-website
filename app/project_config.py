@@ -1,6 +1,10 @@
+# Dự án chiếm ô ảnh lớn đầu trang; xóa hoặc đổi slug thì dự án nổi bật mới nhất lên thay
+COVER_PROJECT = 'saigon-centre-tphcm'
+
 PROJECT_TYPES = [
     {
         'value': 'commercial',
+        'short': 'Khách sạn, trung tâm thương mại',
         'label': 'Trung tâm thương mại & khách sạn',
         'icon': 'bi-shop-window',
         'description': 'Các tổ hợp trung tâm thương mại, khách sạn, khu nghỉ dưỡng cao cấp sử dụng keo dán gạch và keo chà ron BRICON.',
@@ -14,6 +18,7 @@ PROJECT_TYPES = [
     },
     {
         'value': 'resort_golf',
+        'short': 'Du lịch, sân golf',
         'label': 'Khu du lịch & sân golf',
         'icon': 'bi-flag',
         'description': 'Các dự án nghỉ dưỡng, resort và sân golf đẳng cấp có sử dụng keo ốp lát, chống thấm và ron epoxy BRICON.',
@@ -27,6 +32,7 @@ PROJECT_TYPES = [
     },
     {
         'value': 'residential',
+        'short': 'Nhà ở, chung cư',
         'label': 'Nhà ở & Chung cư cao cấp',
         'icon': 'bi-building',
         'description': 'Các công trình căn hộ, chung cư, biệt thự, khu dân cư cao cấp hoàn thiện bằng keo dán gạch và keo chà ron BRICON.',
@@ -40,6 +46,7 @@ PROJECT_TYPES = [
     },
     {
         'value': 'industrial',
+        'short': 'Nhà máy',
         'label': 'Nhà máy & công trình công nghiệp',
         'icon': 'bi-gear-wide-connected',
         'description': 'Các nhà máy, kho xưởng, khu công nghiệp yêu cầu độ bám dính, chịu lực và chống thấm cao.',
@@ -50,6 +57,7 @@ PROJECT_TYPES = [
     },
     {
         'value': 'public',
+        'short': 'Công trình công cộng',
         'label': 'Công trình công cộng & hạ tầng',
         'icon': 'bi-bank',
         'description': 'Công trình hành chính, bệnh viện, cơ sở y tế và hạ tầng kỹ thuật sử dụng keo dán gạch, chống thấm BRICON.',

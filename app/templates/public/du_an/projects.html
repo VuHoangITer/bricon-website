@@ -1,248 +1,132 @@
 {%- extends 'layouts/base.html' -%}
+{% from 'public/du_an/_tile.html' import tile, styles %}
 
 {% block title %}Dự án tiêu biểu{{ page_suffix() }} - {{ get_setting('website_name', 'BRICON VIỆT NAM') }}{% endblock %}
 
-{% block meta_description %}
-    {{ get_setting('projects_meta_description') }}
+{% block meta_description %}{{ get_setting('projects_meta_description') }}{% endblock %}
+
+{% block extra_css %}
+{{ styles() }}
+<style>
+  .da h1 {
+    margin: 0 0 20px;
+    font-size: 2.3rem;
+    font-weight: 800;
+    color: #111827;
+  }
+  .da-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .da-filter a {
+    padding: 9px 15px;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    font-size: 14px;
+    text-decoration: none;
+    color: #374151;
+  }
+  .da-filter a:hover { border-color: #111827; }
+  .da-filter a[aria-current] {
+    border-color: #1c1c1c;
+    background: #1c1c1c;
+    font-weight: 700;
+    color: #ffd400;
+  }
+  /* Ô mời liên hệ lấp vừa chỗ trống cuối lưới */
+  .da-ask {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 14px;
+    grid-column: span var(--wide);
+    padding: 22px;
+    border-radius: 18px;
+    background: #f3f4f6;
+  }
+  .da-ask p {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #111827;
+  }
+  .da-pages {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  @media (max-width: 991px) {
+    .da-ask { grid-column: span var(--small); }
+  }
+  @media (max-width: 767px) {
+    .da h1 { margin-bottom: 16px; font-size: 1.7rem; }
+    .da-filter { gap: 7px; }
+    .da-filter a { padding: 7px 11px; font-size: 13px; }
+    .da-ask { gap: 10px; padding: 14px; border-radius: 14px; }
+    .da-ask p { font-size: 15px; }
+    .da-ask .da-btn { padding: 10px 14px; font-size: 14px; }
+  }
+</style>
 {% endblock %}
 
 {% block content %}
-<!-- ==================== BREADCRUMB & PAGE HEADER ==================== -->
 <div class="page-header bg-light py-4">
   <div class="container">
     <nav aria-label="breadcrumb">
       <ol class="breadcrumb mb-0">
-        <li class="breadcrumb-item">
-          <a href="{{ url_for('main.index') }}">Trang chủ</a>
-        </li>
-        <li class="breadcrumb-item active" aria-current="page">
-          Dự án tiêu biểu
-        </li>
+        <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Trang chủ</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Dự án tiêu biểu</li>
       </ol>
     </nav>
   </div>
 </div>
 
-<!-- ==================== FILTER SECTION ==================== -->
-<section class="filter-section py-3 bg-light">
+<section class="da">
   <div class="container">
-    <div class="project-filters">
-      <div class="d-flex flex-wrap gap-2 justify-content-center">
-        <!-- Nút "Tất cả" -->
-        <a
-          href="{{ url_for('main.projects') }}"
-          class="btn btn-sm {% if not current_type %}btn-warning{% else %}btn-outline-secondary{% endif %}"
-        >
-          <i class="bi bi-grid"></i> Tất cả
-        </a>
+    <h1>{{ current_type.label if current_type else 'Dự án tiêu biểu' }}</h1>
 
-        <!-- Render từ config -->
-        {% for project_type in project_types %}
-        <a
-          href="{{ url_for('main.projects', type=project_type.value) }}"
-          class="btn btn-sm {% if current_type == project_type.value %}btn-warning{% else %}btn-outline-secondary{% endif %}"
-          title="{{ project_type.description }}"
-        >
-          <i class="bi {{ project_type.icon }}"></i> {{ project_type.label }}
-        </a>
-        {% endfor %}
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ==================== PROJECTS LIST ==================== -->
-<section class="projects-list py-5">
-  <div class="container">
-    <h1 class="mb-4 fw-semibold text-center">
-      {% if current_type %}
-        {{ project_types
-            | selectattr('value', 'equalto', current_type)
-            | map(attribute='label')
-            | first }}
-      {% else %}
-        Dự án tiêu biểu
-      {% endif %}
-    </h1>
-
-    {% if projects.items %}
-    <div class="row g-4">
-      {% for project in projects.items %}
-      <div class="col-lg-4 col-md-6">
-        <article
-          class="card h-100 border-0 shadow-sm project-card"
-          itemscope
-          itemtype="https://schema.org/CreativeWork"
-        >
-          <!-- Project Image -->
-          <div class="position-relative overflow-hidden">
-            <img
-              src="{{ project.image|cld(800) or url_for('static', filename='img/placeholder.jpg') }}"
-              class="card-img-top"
-              alt="{{ project.title }}"
-              itemprop="image"
-              loading="lazy"
-              style="height: 220px; object-fit: cover"
-            />
-            {% if project.is_featured %}
-            <span class="badge bg-warning position-absolute top-0 start-0 m-2">
-              <i class="bi bi-star-fill"></i> Nổi bật
-            </span>
-            {% endif %}
-          </div>
-
-          <!-- Project Info -->
-          <div class="card-body">
-            <span class="badge bg-secondary mb-2">
-              {% if project.project_type == 'commercial' %}
-              <i class="bi bi-shop-window"></i> TTTM & Khách sạn {% elif
-              project.project_type == 'resort_golf' %}
-              <i class="bi bi-flag"></i> KDL & Sân golf {% elif
-              project.project_type == 'residential' %}
-              <i class="bi bi-building"></i> Nhà ở & Chung cư {% elif
-              project.project_type == 'industrial' %}
-              <i class="bi bi-gear-wide-connected"></i> Nhà máy & Công nghiệp {%
-              elif project.project_type == 'public' %}
-              <i class="bi bi-bank"></i> Công cộng & Hạ tầng {% elif
-              project.project_type == 'bathroom_kitchen' %}
-              <i class="bi bi-droplet-half"></i> Nhà tắm & Bếp {% elif
-              project.project_type == 'outdoor' %}
-              <i class="bi bi-tree"></i> Ngoại thất & Sân vườn {% elif
-              project.project_type == 'pool' %} <i class="bi bi-water"></i> Hồ
-              bơi & Spa {% else %} <i class="bi bi-grid"></i> {{
-              project.project_type }} {% endif %}
-            </span>
-
-            <!-- Title -->
-            <h5 class="card-title" itemprop="name">
-              <a
-                href="{{ url_for('main.project_detail', slug=project.slug) }}"
-                class="text-decoration-none text-dark project-link"
-                itemprop="url"
-              >
-                {{ project.title }}
-              </a>
-            </h5>
-
-            <!-- Meta -->
-            <p class="text-muted small mb-2">
-              {% if project.client %}
-              <i class="bi bi-building text-warning"></i> {{ project.client
-              }}<br />
-              {% endif %}
-              <i class="bi bi-geo-alt text-warning"></i>
-              <span itemprop="locationCreated">{{ project.location }}</span>
-              {% if project.year %} |
-              <i class="bi bi-calendar text-warning"></i>
-              <span itemprop="dateCreated">{{ project.year }}</span>
-              {% endif %}
-            </p>
-
-            <!-- Description -->
-            <p class="card-text text-muted small" itemprop="description">
-              {{ project.description[:110] }}{% if project.description and
-              project.description|length > 110 %}…{% endif %}
-            </p>
-
-            {# Optional: hiển thị nhanh sản phẩm sử dụng (2 dòng đầu) #} {% if
-            project.products_used %} {% set lines =
-            project.products_used.split('\n') %}
-            <p class="text-muted small mb-0">
-              <i class="bi bi-tools text-warning"></i>
-              {{ (lines[:2] | join(', ')) }}{% if lines|length > 2 %}, …{% endif
-              %}
-            </p>
-            {% endif %}
-
-            <!-- Hidden Schema Data -->
-            <div
-              itemprop="creator"
-              itemscope
-              itemtype="https://schema.org/Organization"
-            >
-              <meta
-                itemprop="name"
-                content="{{ get_setting('website_name') }}"
-              />
-            </div>
-          </div>
-        </article>
-      </div>
+    <nav class="da-filter" aria-label="Lọc theo loại công trình">
+      <a href="{{ url_for('main.projects') }}" {% if not current_type %}aria-current="true"{% endif %}>Tất cả</a>
+      {% for type in project_types %}
+      <a href="{{ url_for('main.projects', type=type.value) }}" {% if current_type == type %}aria-current="true"{% endif %}>{{ type.short }}</a>
       {% endfor %}
+    </nav>
+
+    {% set items = projects.items %}
+    {% if items %}
+    {# Từ 5 dự án trở lên thì ô đầu phóng to: chiếm 4 ô trên máy tính và máy tính bảng, 2 ô trên điện thoại #}
+    {% set big = items|length >= 5 %}
+    {% set cells = items|length + (3 if big else 0) %}
+    <div class="da-grid">
+      {% for project in items %}{{ tile(project, big and loop.first) }}{% endfor %}
+      <div class="da-ask" style="--wide: {{ 4 - cells % 4 }}; --small: {{ 2 - cells % 2 }}">
+        <p>Công trình của bạn cần keo loại nào?</p>
+        <a class="da-btn" href="{{ url_for('main.contact') }}">Hỏi kỹ thuật Bricon</a>
+      </div>
     </div>
 
-    <!-- ==================== PAGINATION ==================== -->
-    {% set endpoint = 'main.projects' %}
-    {% set pagination = projects %}
-    {% set category_slug = None %}
-    {% set search = None %}
-    {% set sort = current_type %}
-    {% include 'components/pagination.html' with context %}
+    {% if projects.pages > 1 %}
+    {% set type = current_type.value if current_type else None %}
+    <nav class="da-pages" aria-label="Phân trang">
+      {% if projects.has_prev %}<a class="da-btn" href="{{ url_for('main.projects', page=projects.prev_num, type=type) }}">Trang trước</a>{% endif %}
+      {% if projects.has_next %}<a class="da-btn" href="{{ url_for('main.projects', page=projects.next_num, type=type) }}">Trang sau</a>{% endif %}
+    </nav>
+    {% endif %}
     {% else %}
-    <!-- ==================== EMPTY STATE ==================== -->
-    <div class="text-center py-5">
-      <i class="bi bi-building display-1 text-muted"></i>
-      <p class="text-muted mt-3">Chưa có dự án nào trong danh mục này</p>
-      <a href="{{ url_for('main.projects') }}" class="btn btn-warning mt-3">
-        <i class="bi bi-grid"></i> Xem tất cả dự án
-      </a>
-    </div>
+    <p class="text-center py-5">Chưa có dự án nào trong mục này. <a href="{{ url_for('main.projects') }}">Xem tất cả dự án</a></p>
     {% endif %}
   </div>
 </section>
 
-{# ==================== SCHEMA.ORG - ITEM LIST ==================== #} {% if
-projects.items %}
+{% if items %}
 {% set ld_items = [] %}
-{% for x in projects.items %}{% set _ = ld_items.append((x.title, site_url('main.project_detail', slug=x.slug))) %}{% endfor %}
+{% for x in items %}{% set _ = ld_items.append((x.title, site_url('main.project_detail', slug=x.slug))) %}{% endfor %}
 <script type="application/ld+json">{{ item_list_ld('Dự án tiêu biểu ' ~ get_setting('website_name', ''), ld_items)|jsonld }}</script>
-{% endif %} {# ==================== SCHEMA.ORG - BREADCRUMB ====================
-#}
+{% endif %}
 <script type="application/ld+json">{{ breadcrumb_ld(('Dự án tiêu biểu', site_url('main.projects')))|jsonld }}</script>
-{% endblock %} {# ==================== CUSTOM STYLES ==================== #} {%
-block extra_css %}
-<style>
-  .project-card {
-    transition: transform 0.3s, box-shadow 0.3s;
-    cursor: pointer;
-  }
-  .project-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
-  }
-  .project-card .card-img-top {
-    transition: transform 0.3s ease;
-  }
-  .project-card:hover .card-img-top {
-    transform: scale(1.05);
-  }
-  .project-card:hover .card-title a {
-    color: #FFC107 !important;
-  }
-  .filter-section .btn {
-    transition: all 0.3s ease;
-  }
-  .filter-section .btn:hover {
-    transform: translateY(-2px);
-  }
-</style>
-{% endblock %} {# ==================== CUSTOM SCRIPTS ==================== #} {%
-block extra_js %}
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    // Làm toàn bộ card clickable
-    document.querySelectorAll('.project-card').forEach(function(card) {
-      card.addEventListener('click', function(e) {
-        // Tìm link trong card
-        const link = this.querySelector('.project-link');
-
-        // Nếu người dùng không click trực tiếp vào link
-        if (link && e.target !== link) {
-          // Chuyển hướng đến link
-          window.location.href = link.href;
-        }
-      });
-    });
-  });
-</script>
-{% endblock %} {# ==================== END OF FILE ==================== #}
+{% endblock %}
