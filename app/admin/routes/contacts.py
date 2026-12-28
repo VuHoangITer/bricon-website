@@ -31,17 +31,17 @@ def inject_unread_contacts():
 @permission_required('view_contacts')
 @feature_required('contacts')
 def contacts():
-    unread_only = request.args.get('status') == 'unread'
+    status = request.args.get('status')
 
-    query = Contact.customers()
-    if unread_only:
+    query = Contact.spam() if status == 'spam' else Contact.customers()
+    if status == 'unread':
         query = query.filter(Contact.is_read.isnot(True))
 
     return render_template(
         'admin/lien_he/contacts.html',
         contacts=query.order_by(Contact.created_at.desc()).paginate(
             page=request.args.get('page', 1, type=int), per_page=20, error_out=False),
-        unread_only=unread_only
+        status=status
     )
 
 
@@ -83,6 +83,20 @@ def delete_contact(id):
     db.session.commit()
 
     flash('Đã xóa liên hệ thành công!', 'success')
+    return redirect(url_for('admin.contacts'))
+
+
+@admin_bp.route('/contacts/delete-spam', methods=['POST'])
+@permission_required('manage_contacts')
+@feature_required('contacts')
+def delete_spam_contacts():
+    """Xóa hết những tin đang nằm trong mục Tin rác"""
+    spam = Contact.spam().all()
+    for contact in spam:
+        db.session.delete(contact)
+    db.session.commit()
+
+    flash(f'Đã xóa {len(spam)} tin rác.', 'success')
     return redirect(url_for('admin.contacts'))
 
 

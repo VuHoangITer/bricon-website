@@ -65,8 +65,8 @@
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
   }
   /* Ô nội dung giãn theo chiều cao khung */
-  .lh-form > div:last-of-type,
-  .lh-form > div:last-of-type .lh-box { display: flex; flex: 1; flex-direction: column; }
+  .lh-form > div:nth-last-of-type(2),
+  .lh-form > div:nth-last-of-type(2) .lh-box { display: flex; flex: 1; flex-direction: column; }
   .lh-form textarea { flex: 1; min-height: 96px; resize: none; }
   .lh-form input::placeholder,
   .lh-form textarea::placeholder { color: #757575; }
@@ -79,6 +79,7 @@
   }
   .lh-form [aria-invalid] { border-color: #dc2626; }
   .lh-error { margin: 7px 0 0 4px; font-size: 14px; color: #b91c1c; }
+  .lh-trap { position: absolute; left: -9999px; }
   .lh-form button {
     display: inline-flex;
     align-items: center;
@@ -210,6 +211,7 @@
           {{ field(form.phone, 'telephone', type='tel', autocomplete='tel', maxlength=20, placeholder='Nhập số điện thoại') }}
         </div>
         {{ field(form.message, 'chat-left-text', maxlength=3000, placeholder='Bạn làm hạng mục nào, diện tích bao nhiêu, cần loại keo gì?') }}
+        <div class="lh-trap" aria-hidden="true">{{ form.trap(tabindex=-1, autocomplete='off') }}</div>
         <button type="submit">Gửi yêu cầu <i class="bi bi-arrow-right"></i></button>
       </form>
 

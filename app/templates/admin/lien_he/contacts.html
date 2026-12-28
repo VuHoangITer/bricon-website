@@ -44,24 +44,32 @@
 {% endblock %}
 
 {% block content %}
-{% set status = 'unread' if unread_only else None %}
-
 <div class="lh-bar">
   <div class="btn-group btn-group-sm">
-    <a class="btn btn-outline-dark {% if not unread_only %}active{% endif %}" href="{{ url_for('admin.contacts') }}">Tất cả</a>
-    <a class="btn btn-outline-dark {% if unread_only %}active{% endif %}" href="{{ url_for('admin.contacts', status='unread') }}">Chưa đọc</a>
+    <a class="btn btn-outline-dark {% if status not in ('unread', 'spam') %}active{% endif %}" href="{{ url_for('admin.contacts') }}">Tất cả</a>
+    <a class="btn btn-outline-dark {% if status == 'unread' %}active{% endif %}" href="{{ url_for('admin.contacts', status='unread') }}">Chưa đọc</a>
+    <a class="btn btn-outline-dark {% if status == 'spam' %}active{% endif %}" href="{{ url_for('admin.contacts', status='spam') }}">Tin rác</a>
   </div>
+  {% if status == 'spam' %}
+  {% if contacts.total and current_user.has_permission('manage_contacts') %}
+  <form method="POST" action="{{ url_for('admin.delete_spam_contacts') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-sm btn-outline-danger" data-confirm="Xóa hết {{ contacts.total }} tin rác? Xóa rồi không lấy lại được."><i class="bi bi-trash"></i> Xóa hết tin rác</button>
+  </form>
+  {% endif %}
+  {% else %}
   <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.export_contacts') }}">
     <i class="bi bi-download"></i> Tải file Excel (CSV)
   </a>
+  {% endif %}
 </div>
 
 <div class="card overflow-hidden">
   {% for c in contacts.items %}
-  <div class="lh-row {% if not c.is_read %}is-new{% endif %}">
+  <div class="lh-row {% if not c.is_read and status != 'spam' %}is-new{% endif %}">
     <div>
       <span class="lh-name">{{ c.name }}</span>
-      {% if not c.is_read %}<span class="badge bg-danger">Mới</span>{% endif %}
+      {% if not c.is_read and status != 'spam' %}<span class="badge bg-danger">Mới</span>{% endif %}
       <small>{{ c.created_at|vn_datetime('%d/%m/%Y %H:%M') }}</small>
     </div>
     <div>
@@ -81,7 +89,7 @@
     </div>
   </div>
   {% else %}
-  <p class="text-center text-muted m-0 p-5">{{ 'Không còn tin nào chưa đọc.' if unread_only else 'Chưa có khách nào gửi yêu cầu.' }}</p>
+  <p class="text-center text-muted m-0 p-5">{{ {'unread': 'Không còn tin nào chưa đọc.', 'spam': 'Không có tin rác.'}.get(status, 'Chưa có khách nào gửi yêu cầu.') }}</p>
   {% endfor %}
 </div>
 

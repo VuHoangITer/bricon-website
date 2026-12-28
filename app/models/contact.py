@@ -1,5 +1,5 @@
 from app import db
-import re
+from app.spam import clean_phone, is_mobile, is_spam
 from datetime import datetime
 
 # Tiêu đề của các email đăng ký khuyến mãi cũ (web đã bỏ ô đăng ký), không tính là khách
@@ -25,15 +25,27 @@ class Contact(db.Model):
 
     @classmethod
     def customers(cls):
-        """Khách cần tư vấn; tin cũ không có tiêu đề vẫn được tính"""
+        """Khách cần tư vấn, đã bỏ tin rác; tin cũ không có tiêu đề vẫn được tính"""
+        return cls._messages().filter(cls.id.notin_(cls._spam_ids()))
+
+    @classmethod
+    def spam(cls):
+        """Tin rác do bot gửi, vẫn giữ lại để xem khi cần"""
+        return cls.query.filter(cls.id.in_(cls._spam_ids()))
+
+    @classmethod
+    def _messages(cls):
         return cls.query.filter(db.func.coalesce(cls.subject, '') != NEWSLETTER_SUBJECT)
+
+    @classmethod
+    def _spam_ids(cls):
+        rows = cls._messages().with_entities(cls.id, cls.name, cls.phone, cls.message)
+        return [id for id, name, phone, message in rows if is_spam(name, phone, message)]
 
     @property
     def zalo_url(self):
         """Link Zalo theo số di động, số bàn hoặc số sai thì không có"""
-        digits = re.sub(r'\D', '', self.phone or '')
-        digits = re.sub(r'^84(?=\d{9}$)', '0', digits)
-        return f'https://zalo.me/{digits}' if re.fullmatch(r'0[35789]\d{8}', digits) else None
+        return f'https://zalo.me/{clean_phone(self.phone)}' if is_mobile(self.phone) else None
 
     @property
     def created_at_vn(self):
