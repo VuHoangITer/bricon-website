@@ -1,5 +1,9 @@
 from app import db
+import re
 from datetime import datetime
+
+# Tiêu đề của các email đăng ký khuyến mãi cũ (web đã bỏ ô đăng ký), không tính là khách
+NEWSLETTER_SUBJECT = 'Đăng ký nhận tin'
 
 
 # ==================== CONTACT MODEL ====================
@@ -18,6 +22,18 @@ class Contact(db.Model):
 
     def __repr__(self):
         return f'<Contact {self.name} - {self.email}>'
+
+    @classmethod
+    def customers(cls):
+        """Khách cần tư vấn; tin cũ không có tiêu đề vẫn được tính"""
+        return cls.query.filter(db.func.coalesce(cls.subject, '') != NEWSLETTER_SUBJECT)
+
+    @property
+    def zalo_url(self):
+        """Link Zalo theo số di động, số bàn hoặc số sai thì không có"""
+        digits = re.sub(r'\D', '', self.phone or '')
+        digits = re.sub(r'^84(?=\d{9}$)', '0', digits)
+        return f'https://zalo.me/{digits}' if re.fullmatch(r'0[35789]\d{8}', digits) else None
 
     @property
     def created_at_vn(self):

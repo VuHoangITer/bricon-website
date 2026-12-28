@@ -1,114 +1,56 @@
 """
-📧 Contacts Management Routes
-Quản lý tin nhắn liên hệ từ khách hàng
+📧 Quản lý khách cần tư vấn gửi từ form ở trang Liên hệ
 
-FEATURES:
-- List với filter read/unread
-- View detail (tự động đánh dấu đã đọc)
-- Delete message
-- Filter Newsletter Subscribers
-- Không có Add/Edit (chỉ nhận từ form frontend)
-
-FIELDS:
-- name: Họ tên khách hàng *
-- email: Email *
-- phone: Số điện thoại
-- subject: Tiêu đề
-- message: Nội dung *
-- is_read: Đã đọc/chưa đọc (auto set khi view)
-- created_at: Thời gian gửi (VN timezone)
-
-🔒 Permissions:
-- view_contacts: Xem danh sách
-- manage_contacts: Xóa message
-
-WORKFLOW:
-1. Khách gửi form → Contact record created
-2. Admin vào /admin/contacts → Thấy danh sách
-3. Click "Xem chi tiết" → is_read = True
-4. Có thể xóa message sau khi xử lý
-
-📊 DASHBOARD INTEGRATION:
-- Hiển thị số message chưa đọc trên dashboard
-- Badge "New" cho message mới
+🔒 view_contacts: xem, tải file, đánh dấu chưa đọc | manage_contacts: xóa
 """
+import csv
+import re
+from datetime import datetime
+from io import StringIO
 
-from flask import render_template, request, flash, redirect, url_for
+from flask import render_template, request, flash, redirect, url_for, make_response
 from app import db
 from app.models.contact import Contact
 from app.decorators import permission_required
 from app.admin import admin_bp
 from app.models.features import feature_required
 
-# ==================== LIST ====================
+
+def unread_contacts():
+    """Số khách cần tư vấn chưa ai xem, hiện ở menu bên trái"""
+    return Contact.customers().filter(Contact.is_read.isnot(True)).count()
+
+
+@admin_bp.app_context_processor
+def inject_unread_contacts():
+    return {'unread_contacts': unread_contacts}
+
+
+# ==================== DANH SÁCH ====================
 @admin_bp.route('/contacts')
 @permission_required('view_contacts')
 @feature_required('contacts')
 def contacts():
-    """
-    📋 Danh sách liên hệ
-    - Phân trang 20 items/page
-    - Sắp xếp theo created_at (mới nhất trên đầu)
-    - Hiển thị badge "Mới" cho unread
-    - Filter: All / Contact / Newsletter / Unread / Read
-    """
-    page = request.args.get('page', 1, type=int)
-    filter_type = request.args.get('type', 'all')  # all, contact, newsletter
-    read_status = request.args.get('status', 'all')  # all, read, unread
+    unread_only = request.args.get('status') == 'unread'
 
-    # Base query
-    query = Contact.query
-
-    # Filter by type
-    if filter_type == 'newsletter':
-        query = query.filter_by(subject='Đăng ký nhận tin')
-    elif filter_type == 'contact':
-        query = query.filter(Contact.subject != 'Đăng ký nhận tin')
-
-    # Filter by read status
-    if read_status == 'read':
-        query = query.filter_by(is_read=True)
-    elif read_status == 'unread':
-        query = query.filter_by(is_read=False)
-
-    contacts = query.order_by(Contact.created_at.desc()).paginate(
-        page=page, per_page=20, error_out=False
-    )
-
-    # Statistics
-    stats = {
-        'total': Contact.query.count(),
-        'unread': Contact.query.filter_by(is_read=False).count(),
-        'newsletter': Contact.query.filter_by(subject='Đăng ký nhận tin').count(),
-        'contacts': Contact.query.filter(Contact.subject != 'Đăng ký nhận tin').count()
-    }
+    query = Contact.customers()
+    if unread_only:
+        query = query.filter(Contact.is_read.isnot(True))
 
     return render_template(
         'admin/lien_he/contacts.html',
-        contacts=contacts,
-        filter_type=filter_type,
-        read_status=read_status,
-        stats=stats
+        contacts=query.order_by(Contact.created_at.desc()).paginate(
+            page=request.args.get('page', 1, type=int), per_page=20, error_out=False),
+        unread_only=unread_only
     )
 
 
-# ==================== VIEW DETAIL ====================
+# ==================== XEM CHI TIẾT ====================
 @admin_bp.route('/contacts/view/<int:id>')
 @permission_required('view_contacts')
 @feature_required('contacts')
 def view_contact(id):
-    """
-    👁️ Xem chi tiết liên hệ
-
-    AUTO PROCESSING:
-    - Tự động set is_read = True khi view lần đầu
-    - Hiển thị đầy đủ thông tin khách hàng
-    - Button: Reply (mailto:), Delete
-
-    DISPLAY:
-    - Thời gian: VN timezone (created_at_vn)
-    - Format: dd/mm/yyyy lúc HH:MM
-    """
+    """Mở ra là tự đánh dấu đã đọc"""
     contact = Contact.query.get_or_404(id)
 
     if not contact.is_read:
@@ -118,17 +60,24 @@ def view_contact(id):
     return render_template('admin/lien_he/contact_detail.html', contact=contact)
 
 
-# ==================== DELETE ====================
-@admin_bp.route('/contacts/delete/<int:id>')
+@admin_bp.route('/contacts/unread/<int:id>', methods=['POST'])
+@permission_required('view_contacts')
+@feature_required('contacts')
+def mark_contact_unread(id):
+    """Đánh dấu lại chưa đọc để gọi khách sau"""
+    contact = Contact.query.get_or_404(id)
+    contact.is_read = False
+    db.session.commit()
+
+    flash(f'Đã để {contact.name} lại mục chưa đọc.', 'success')
+    return redirect(url_for('admin.contacts'))
+
+
+# ==================== XÓA ====================
+@admin_bp.route('/contacts/delete/<int:id>', methods=['POST'])
 @permission_required('manage_contacts')
 @feature_required('contacts')
 def delete_contact(id):
-    """
-    🗑️ Xóa liên hệ
-
-    - Xóa sau khi đã xử lý xong
-    - Không thể khôi phục
-    """
     contact = Contact.query.get_or_404(id)
     db.session.delete(contact)
     db.session.commit()
@@ -137,75 +86,34 @@ def delete_contact(id):
     return redirect(url_for('admin.contacts'))
 
 
-# ==================== EXPORT NEWSLETTER SUBSCRIBERS ====================
-@admin_bp.route('/contacts/export-newsletter')
-@permission_required('view_contacts')
-@feature_required('contacts')
-def export_newsletter():
-    """
-    📥 Export danh sách newsletter subscribers ra CSV
+# ==================== TẢI FILE CSV ====================
+def csv_response(name, header, rows):
+    """File CSV mở thẳng bằng Excel không lỗi tiếng Việt"""
+    def safe(value):
+        # Chữ khách gõ bắt đầu bằng = + - @ sẽ bị Excel chạy như công thức
+        value = value or ''
+        return "'" + value if value[:1] in ('=', '+', '-', '@', '\t', '\r') else value
 
-    - Chỉ export những contact có subject='Đăng ký nhận tin'
-    - Format: email, name, created_at
-    """
-    import csv
-    from io import StringIO
-    from flask import make_response
-    from datetime import datetime
+    out = StringIO()
+    writer = csv.writer(out)
+    writer.writerow(header)
+    writer.writerows([safe(value) for value in row] for row in rows)
 
-    subscribers = Contact.query.filter_by(subject='Đăng ký nhận tin').all()
+    response = make_response(out.getvalue().encode('utf-8-sig'))
+    response.headers['Content-Disposition'] = f'attachment; filename={name}_{datetime.now():%Y%m%d}.csv'
+    response.headers['Content-Type'] = 'text/csv; charset=utf-8'
+    return response
 
-    si = StringIO()
-    writer = csv.writer(si)
-    writer.writerow(['Email', 'Name', 'Subscribed Date'])
 
-    for sub in subscribers:
-        writer.writerow([
-            sub.email,
-            sub.name,
-            sub.created_at_vn.strftime('%d/%m/%Y %H:%M')
-        ])
-
-    output = make_response(si.getvalue())
-    output.headers['Content-Disposition'] = f'attachment; filename=newsletter_subscribers_{datetime.now().strftime("%Y%m%d")}.csv'
-    output.headers['Content-type'] = 'text/csv; charset=utf-8'
-
-    return output
-# ==================== EXPORT CONTACTS ====================
 @admin_bp.route('/contacts/export-contacts')
 @permission_required('view_contacts')
 @feature_required('contacts')
 def export_contacts():
-    """
-    📥 Export danh sách liên hệ (không bao gồm newsletter) ra CSV
-
-    - Chỉ export những contact có subject != 'Đăng ký nhận tin'
-    - Format: name, email, phone, subject, message, created_at, is_read
-    """
-    import csv
-    from io import StringIO
-    from flask import make_response
-    from datetime import datetime
-
-    contacts = Contact.query.filter(Contact.subject != 'Đăng ký nhận tin').order_by(Contact.created_at.desc()).all()
-
-    si = StringIO()
-    writer = csv.writer(si)
-    writer.writerow(['Họ tên', 'Email', 'Số điện thoại', 'Tiêu đề', 'Nội dung', 'Ngày gửi', 'Trạng thái'])
-
-    for contact in contacts:
-        writer.writerow([
-            contact.name,
-            contact.email or '',
-            contact.phone or '',
-            contact.subject or '',
-            contact.message,
-            contact.created_at_vn.strftime('%d/%m/%Y %H:%M'),
-            'Đã đọc' if contact.is_read else 'Chưa đọc'
-        ])
-
-    output = make_response(si.getvalue())
-    output.headers['Content-Disposition'] = f'attachment; filename=contacts_{datetime.now().strftime("%Y%m%d")}.csv'
-    output.headers['Content-type'] = 'text/csv; charset=utf-8'
-
-    return output
+    """Danh sách khách cần tư vấn"""
+    customers = Contact.customers().order_by(Contact.created_at.desc())
+    return csv_response('khach_can_tu_van',
+                        ['Họ tên', 'Số điện thoại', 'Email', 'Tiêu đề', 'Nội dung', 'Ngày gửi', 'Trạng thái'], (
+        # Chèn khoảng trắng vào số để Excel không bỏ mất số 0 ở đầu
+        (c.name, re.sub(r'^(\d{4})(\d{3})(\d+)$', r'\1 \2 \3', c.phone or ''), c.email, c.subject, c.message,
+         c.created_at_vn.strftime('%d/%m/%Y %H:%M'), 'Đã đọc' if c.is_read else 'Chưa đọc') for c in customers
+    ))

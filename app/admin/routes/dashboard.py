@@ -13,6 +13,7 @@ from app import db
 from app.models.product import Product, Category
 from app.models.content import Blog, FAQ
 from app.models.contact import Contact
+from app.admin.routes.contacts import unread_contacts
 from app.models.media import Media, Banner, Project
 from app.models.job import Job
 from app.models.quiz import Quiz, QuizAttempt
@@ -48,7 +49,7 @@ def dashboard():
 
     # ✅ Contacts
     if is_feature_enabled('contacts'):
-        stats['contacts_unread'] = Contact.query.filter_by(is_read=False).count()
+        stats['contacts_unread'] = unread_contacts()
 
     # ✅ Projects
     if is_feature_enabled('projects'):
@@ -113,7 +114,7 @@ def dashboard():
     if is_feature_enabled('products'):
         recent_products = Product.query.order_by(desc(Product.created_at)).limit(5).all()
     if is_feature_enabled('contacts'):
-        recent_contacts = Contact.query.order_by(desc(Contact.created_at)).limit(5).all()
+        recent_contacts = Contact.customers().order_by(desc(Contact.created_at)).limit(5).all()
     if is_feature_enabled('blogs'):
         recent_blogs = Blog.query.order_by(desc(Blog.created_at)).limit(5).all()
 
@@ -146,7 +147,7 @@ def dashboard():
 
     # ✅ Contacts
     if is_feature_enabled('contacts'):
-        for c in Contact.query.order_by(desc(Contact.created_at)).limit(3).all():
+        for c in Contact.customers().order_by(desc(Contact.created_at)).limit(3).all():
             activities.append({
                 'type': 'contact',
                 'icon': 'bi-envelope',
@@ -237,9 +238,4 @@ def welcome():
     if current_user.has_any_permission('manage_users', 'manage_products', 'manage_categories'):
         return redirect(url_for('admin.dashboard'))
 
-    # ✅ Chỉ hiển thị contact count nếu feature enabled
-    total_contacts = 0
-    if is_feature_enabled('contacts') and current_user.has_any_permission('view_contacts', 'manage_contacts'):
-        total_contacts = Contact.query.filter_by(is_read=False).count()
-
-    return render_template('admin/auth/welcome.html', total_contacts=total_contacts)
+    return render_template('admin/auth/welcome.html')

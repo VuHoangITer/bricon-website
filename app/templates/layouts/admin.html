@@ -265,14 +265,13 @@
                 </a>
             </li>
             {% endif %}
-            {% if current_user.has_any_permission('view_contacts', 'manage_contacts') and is_feature_enabled('contact') %}
+            {% if current_user.has_any_permission('view_contacts', 'manage_contacts') and is_feature_enabled('contacts') %}
             <li class="nav-item">
-                <a class="nav-link {% if 'contacts' in request.endpoint %}active{% endif %}"
+                <a class="nav-link {% if 'contact' in request.endpoint %}active{% endif %}"
                    href="{{ url_for('admin.contacts') }}">
                     <i class="bi bi-envelope"></i> Liên hệ
-                    {% if total_contacts and total_contacts > 0 %}
-                    <span class="badge bg-danger ms-2">{{ total_contacts }}</span>
-                    {% endif %}
+                    {% set unread = unread_contacts() %}
+                    {% if unread %}<span class="badge bg-danger ms-2" title="Chưa đọc">{{ unread }}</span>{% endif %}
                 </a>
             </li>
             {% endif %}
