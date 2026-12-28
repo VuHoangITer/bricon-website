@@ -157,6 +157,165 @@
     .chatbot-hello { display: none; }
   }
 
+  /* Khung chat */
+  @media (min-width: 769px) {
+    .chatbot-widget {
+      width: 390px;
+      height: 640px;
+      max-height: calc(100vh - 106px);
+    }
+  }
+  .chatbot-widget svg:not(.bot-face) {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .chatbot-header::before { display: none; }
+  .chatbot-header h3 {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .chatbot-tools {
+    display: flex;
+    gap: 8px;
+  }
+  .chatbot-tools button {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #f1f2f4;
+    color: #4b5563;
+  }
+  .chatbot-tools button:hover { background: #e5e7eb; }
+  .chatbot-tools svg {
+    width: 18px;
+    height: 18px;
+  }
+  .chatbot-messages {
+    padding: 18px 16px;
+    background:
+      radial-gradient(circle at 100% 0, rgba(255, 160, 60, 0.3), transparent 260px),
+      radial-gradient(circle at 0 0, rgba(255, 212, 0, 0.36), transparent 300px),
+      #faf8f3;
+  }
+  .chatbot-start p { margin: 0; }
+  .chatbot-start-hi {
+    font-size: 15px;
+    color: #4b5563;
+  }
+  .chatbot-start .chatbot-start-title {
+    margin: 4px 0 8px;
+    font-size: 27px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: #111827;
+  }
+  .chatbot-start-title span {
+    background: linear-gradient(90deg, #b45309, #dc2626);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .chatbot-start-sub {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #4b5563;
+  }
+  .chatbot-tile {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #fff;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 4px 14px rgba(120, 80, 0, 0.09);
+    font-family: inherit;
+    text-align: left;
+    text-decoration: none;
+    color: #111827;
+    transition: border-color 0.2s ease;
+  }
+  .chatbot-tile:hover,
+  .chatbot-tile:focus-visible {
+    border-color: #f5b700;
+    color: #111827;
+  }
+  .chatbot-tile-wide {
+    margin: 16px 0 12px;
+    background: linear-gradient(100deg, #fff 45%, #ffedb0);
+  }
+  .chatbot-tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .chatbot-tile svg {
+    display: block;
+    width: 36px;
+    height: 36px;
+    margin-bottom: 10px;
+    padding: 8px;
+    border-radius: 50%;
+    background: #fff0bf;
+    color: #92400e;
+  }
+  .chatbot-tile strong,
+  .chatbot-tile small {
+    display: block;
+  }
+  .chatbot-tile strong {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .chatbot-tile small {
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #6b7280;
+  }
+  .chatbot-start .chatbot-start-label {
+    margin: 20px 0 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #111827;
+  }
+  .chatbot-asks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chatbot-asks button {
+    padding: 10px 14px;
+    border: 1px solid #e7c14a;
+    border-radius: 12px;
+    background: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    color: #7c3f06;
+  }
+  .chatbot-asks button:hover { background: #fff7dc; }
+  .chatbot-start .chatbot-start-note {
+    margin: 16px 0 6px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #6b7280;
+  }
+  .chatbot-input input {
+    min-width: 0;
+    height: 44px;
+    padding: 0 16px;
+  }
+  .chatbot-input button {
+    flex: 0 0 44px;
+    height: 44px;
+  }
+
   /* Thẻ có ảnh khi bot gửi link */
   .chatbot-link-card {
     display: flex;
@@ -206,42 +365,63 @@
 <!-- Cửa sổ Chat -->
 <div class="chatbot-widget" id="chatbotWidget">
   <!-- Header -->
-  <div class="chatbot-header bg-warning text-dark">
+  <div class="chatbot-header">
     <div class="chatbot-header-info">
       <div class="chatbot-avatar">{{ bot_face() }}</div>
       <div>
         <h3 class="m-0 fw-bold">Bricon AI Bot</h3>
         <span class="chatbot-status">
           <span class="chatbot-status-dot bg-success"></span>
-          Đang hoạt động
+          Trực tuyến · Trả lời ngay
         </span>
       </div>
     </div>
-    <button
-      class="chatbot-close-btn text-dark"
-      id="chatbotCloseBtn"
-      aria-label="Đóng cửa sổ chat"
-    >
-      —
-    </button>
+    <div class="chatbot-tools">
+      <button type="button" id="chatbotResetBtn" aria-label="Làm mới hội thoại" title="Làm mới hội thoại">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.5L4 9m0-5v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15m0 5v-5h-5" /></svg>
+      </button>
+      <button type="button" id="chatbotCloseBtn" aria-label="Đóng cửa sổ chat" title="Đóng">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
   </div>
 
   <!-- Nội dung tin nhắn -->
   <div class="chatbot-messages" id="chatbotMessages">
-    <!-- Tin nhắn chào -->
-    <div class="chatbot-message bot">
-      <div class="chatbot-message-content">
-        👋 Xin chào! Tôi là <strong>Bricon AI Bot</strong>, trợ lý ảo của {{ get_setting('website_name', 'BRICON') }}.
-        <br />
-        Tôi có thể hỗ trợ bạn về:
-        <ul class="mt-2 mb-2">
-          <li>Sản phẩm</li>
-          <li>Giá bán & chương trình khuyến mãi</li>
-          <li>Hướng dẫn đặt hàng & giao nhận</li>
-          <li>Chính sách đổi trả & tư vấn kỹ thuật</li>
-        </ul>
-        Hãy nhập nội dung bạn cần hỗ trợ – tôi luôn sẵn sàng giúp bạn!
+    <!-- Màn chào: nút có data-ask bấm vào là gửi luôn câu đó cho bot -->
+    <div class="chatbot-start">
+      <p class="chatbot-start-hi" id="chatbotHi">Xin chào anh/chị!</p>
+      <p class="chatbot-start-title">Công trình cần gì?<br /><span>Cứ hỏi em nhé!</span></p>
+      <p class="chatbot-start-sub">Chọn sản phẩm, tính lượng vật liệu, hướng dẫn thi công: hỏi ngay trong chat.</p>
+
+      <button type="button" class="chatbot-tile chatbot-tile-wide" data-ask="Tư vấn giúp tôi chọn sản phẩm phù hợp với công trình">
+        <strong>Chọn sản phẩm theo nhu cầu</strong>
+        <small>Cho em biết hạng mục, em gợi ý đúng loại cần dùng.</small>
+      </button>
+      <div class="chatbot-tiles">
+        <button type="button" class="chatbot-tile" data-ask="Tính giúp tôi lượng vật liệu cần dùng">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01" /></svg>
+          <strong>Tính vật liệu</strong>
+          <small>Theo diện tích m²</small>
+        </button>
+        <a class="chatbot-tile" href="/dai-ly">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" /></svg>
+          <strong>Điểm phân phối</strong>
+          <small>Cửa hàng gần bạn</small>
+        </a>
       </div>
+
+      <p class="chatbot-start-label">Hỏi nhanh</p>
+      <div class="chatbot-asks">
+        <button type="button" data-ask="Ốp lát gạch khổ lớn nên dùng keo nào?">Keo cho gạch khổ lớn</button>
+        <button type="button" data-ask="Chống thấm nhà vệ sinh dùng loại nào?">Chống thấm nhà vệ sinh</button>
+        <button type="button" data-ask="Nên chọn keo chà ron bột hay epoxy?">Chà ron bột hay epoxy?</button>
+      </div>
+      <p class="chatbot-start-note">Câu trả lời do trí tuệ nhân tạo (AI) soạn, anh/chị nên xác nhận lại trước khi thi công.</p>
+    </div>
+
+    <div class="chatbot-message bot">
+      <div class="chatbot-message-content">Dạ, em là Bricon AI Bot. Em có thể giúp gì cho anh/chị ạ?</div>
     </div>
   </div>
 
@@ -250,32 +430,12 @@
     <input
       type="text"
       id="chatbotInput"
-      placeholder="Nhập câu hỏi của bạn"
+      placeholder="Nhắn cho Bricon AI Bot..."
       maxlength="500"
       autocomplete="off"
     />
-  <button
-    id="chatbotResetBtn"
-    class="chatbot-icon-btn chatbot-reset-icon"
-    type="button"
-    aria-label="Làm mới hội thoại"
-    title="Làm mới hội thoại"
-  >
-    ♻️
-  </button>
     <button id="chatbotSendBtn" class="chatbot-icon-btn chatbot-send-btn" aria-label="Gửi tin nhắn" type="button">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <line x1="22" y1="2" x2="11" y2="13"></line>
-        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-      </svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
     </button>
   </div>
 
@@ -296,6 +456,21 @@
     }
     setTimeout(move, 1000);
     setInterval(move, 4000);
+  })();
+
+  // Màn chào trong khung chat: chào theo buổi, bấm nút gợi ý là gửi luôn câu hỏi
+  (function () {
+    var hour = new Date().getHours();
+    var part = hour < 4 ? "tối" : hour < 11 ? "sáng" : hour < 13 ? "trưa" : hour < 18 ? "chiều" : "tối";
+    document.getElementById("chatbotHi").textContent = "Chào buổi " + part + ", anh/chị!";
+
+    document.querySelector(".chatbot-start").addEventListener("click", function (event) {
+      var button = event.target.closest("[data-ask]");
+      var send = document.getElementById("chatbotSendBtn");
+      if (!button || send.disabled) return;
+      document.getElementById("chatbotInput").value = button.dataset.ask;
+      send.click();
+    });
   })();
 
   // Lời chào: hiện sau 2 giây, tự ẩn sau 8 giây, mỗi lượt vào web chỉ chào một lần
