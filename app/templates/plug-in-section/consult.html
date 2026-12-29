@@ -365,9 +365,9 @@
     height: auto;
     max-width: none;
     opacity: 0;
+    visibility: hidden; /* hình chưa dùng tới thì trình duyệt khỏi phải xử lý */
     filter: drop-shadow(0 6px 7px rgba(0, 0, 0, 0.32));
-    transition: opacity 0.3s;
-    will-change: transform;
+    transition: opacity 0.3s, visibility 0.3s;
   }
 
   .consult-item[data-item='chai'] {
@@ -406,6 +406,8 @@
 
   .consult-item.on {
     opacity: 1;
+    visibility: visible;
+    will-change: transform;
   }
 
   .consult-pour {
@@ -520,6 +522,13 @@
       flex-direction: column;
       gap: 8px;
       text-align: center;
+    }
+  }
+
+  /* Bóng đổ phải tính lại từng khung hình, điện thoại yếu bị giật */
+  @media (max-width: 767.98px) {
+    .consult-item {
+      filter: none;
     }
   }
 
@@ -999,7 +1008,7 @@
       if (on) palettes[i].items.forEach((item) => item.classList.toggle('on', item.dataset.name === color.name));
     }
 
-    let step = 0, elapsed = 0, last = 0, frame = 0, visible = false;
+    let step = 0, elapsed = 0, last = 0, frame = 0, visible = false, scrolling = false;
 
     function run(now) {
       frame = requestAnimationFrame(run);
@@ -1015,7 +1024,7 @@
 
     function update() {
       cancelAnimationFrame(frame);
-      if (visible) {
+      if (visible && !scrolling) {
         last = performance.now();
         frame = requestAnimationFrame(run);
       }
@@ -1035,6 +1044,8 @@
     resize();
     draw(step, elapsed);
     window.addEventListener('resize', () => {
+      // Thanh địa chỉ điện thoại ẩn/hiện khi cuộn không làm đổi cỡ sàn
+      if (scene.clientWidth === W && scene.clientHeight === H) return;
       resize();
       draw(step, Math.min(elapsed, TIMES[step]));
     });
@@ -1043,6 +1054,16 @@
         visible = entries[entries.length - 1].isIntersecting;
         update();
       }, { threshold: 0.3 }).observe(scene);
+
+      // Điện thoại: đang lướt thì tạm dừng, dừng tay mới chạy tiếp để trang cuộn mượt
+      const phone = matchMedia('(max-width: 767.98px)');
+      let timer;
+      window.addEventListener('scroll', () => {
+        if (!phone.matches) return;
+        clearTimeout(timer);
+        timer = setTimeout(() => { scrolling = false; update(); }, 150);
+        if (!scrolling) { scrolling = true; update(); }
+      }, { passive: true });
     }
   })();
 </script>
