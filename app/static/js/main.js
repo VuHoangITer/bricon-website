@@ -879,6 +879,9 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentTranslate = 0;
     let prevTranslate = 0;
     let dragDistance = 0;
+    let startY = 0;
+    let isHorizontal = false; // Vuốt ngang mới kéo thẻ, vuốt dọc để trang tự cuộn
+    let lastWidth = window.innerWidth;
 
     function updateItemsPerView() {
       const width = window.innerWidth;
@@ -944,26 +947,37 @@ document.addEventListener("DOMContentLoaded", () => {
       isDragging = true;
       startPos = getPositionX(event);
       dragDistance = 0;
+      isHorizontal = event.type !== "touchstart";
+      if (!isHorizontal) {
+        startY = event.touches[0].clientY;
+        return;
+      }
       track.style.cursor = "grabbing";
       track.style.transition = "none";
-
-      // Prevent default on touch to avoid scroll
-      if (event.type === "touchstart") {
-        // Don't prevent default - let it scroll naturally
-      }
     }
 
     function dragMove(event) {
       if (!isDragging) return;
 
       const currentPosition = getPositionX(event);
+      if (!isHorizontal) {
+        const moveX = Math.abs(currentPosition - startPos);
+        const moveY = Math.abs(event.touches[0].clientY - startY);
+        if (Math.max(moveX, moveY) < 8) return;
+        if (moveX <= moveY) {
+          isDragging = false; // Đang cuộn trang
+          return;
+        }
+        isHorizontal = true;
+        startPos = currentPosition;
+        track.style.transition = "none";
+      }
       dragDistance = currentPosition - startPos;
       currentTranslate = prevTranslate + dragDistance;
 
       track.style.transform = `translateX(${currentTranslate}px)`;
 
-      // Prevent scroll when dragging horizontally
-      if (Math.abs(dragDistance) > 10) {
+      if (event.type === "mousemove" && Math.abs(dragDistance) > 10) {
         event.preventDefault();
       }
     }
@@ -1001,10 +1015,15 @@ document.addEventListener("DOMContentLoaded", () => {
     track.addEventListener("mouseup", dragEnd);
     track.addEventListener("mouseleave", dragEnd);
 
-    // Touch events - passive: false để có thể preventDefault
+    // Trình duyệt lo cuộn dọc, JS chỉ nhận vuốt ngang
+    track.style.touchAction = "pan-y pinch-zoom";
     track.addEventListener("touchstart", dragStart, { passive: true });
-    track.addEventListener("touchmove", dragMove, { passive: false });
+    track.addEventListener("touchmove", dragMove, { passive: true });
     track.addEventListener("touchend", dragEnd);
+    track.addEventListener("touchcancel", () => {
+      dragDistance = 0;
+      dragEnd();
+    });
 
     // Prevent click khi đang drag
     track.addEventListener(
@@ -1059,6 +1078,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // Resize handler
     let resizeTimeout;
     window.addEventListener("resize", () => {
+      // Thanh địa chỉ điện thoại ẩn/hiện khi cuộn chỉ đổi chiều cao
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
       clearTimeout(resizeTimeout);
       resizeTimeout = setTimeout(() => {
         updateItemsPerView();
