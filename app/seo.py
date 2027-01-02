@@ -14,6 +14,23 @@ from jinja2.utils import htmlsafe_json_dumps
 # Các trang danh sách có phân trang: ?page=2 là nội dung riêng nên được giữ trong canonical
 PAGINATED_ENDPOINTS = {'main.products', 'main.blog', 'main.projects'}
 
+# Phần giới thiệu trên Google viết riêng cho từng sản phẩm (theo slug).
+# Sản phẩm không có ở đây dùng câu mẫu chung product_meta_description.
+PRODUCT_META_DESCRIPTIONS = {
+    'keo-cha-ron-epoxy-bricon-2-thanh-phan':
+        'Keo chà ron Epoxy 2 thành phần cho nhà tắm, bếp, hồ bơi. Chống thấm, chống ố vàng, '
+        'kháng hóa chất. Khe ron 1-10 mm, ống đôi 380 ml, có 5 màu.',
+    'keo-cha-ron-bricon-ngoai-that-extra':
+        'Keo chà ron bột túi 1 kg cho chỗ hay ướt và ngoài trời: sân thượng, WC, hồ bơi. '
+        'Chống nấm mốc, chịu mài mòn, khe ron 1-6 mm. Đạt TCVN 7899-3:2008.',
+    'keo-cha-ron-bricon-noi-ngoai-that-dang-hop':
+        'Keo chà ron bột đóng hộp 1 kg, dùng được cả trong nhà và ngoài trời: sân thượng, WC, hồ bơi. '
+        'Khe ron 1-6 mm, hạn dùng 18 tháng. Đạt TCVN 7899-3:2008.',
+    'keo-cha-ron-bricon-noi-that':
+        'Keo chà ron bột túi 1 kg cho tường, sàn trong nhà ở khu khô ráo. Mịn, ít bám bẩn, '
+        'khe ron 1-6 mm. Chỗ thường xuyên có nước nên chọn loại Extra.',
+}
+
 
 # ==================== ĐỊA CHỈ ====================
 def site_root():

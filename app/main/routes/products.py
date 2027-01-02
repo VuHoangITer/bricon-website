@@ -8,6 +8,7 @@ from sqlalchemy.orm import joinedload
 from jinja2 import Template
 from datetime import datetime, timedelta
 from app.models.features import feature_required
+from app.seo import PRODUCT_META_DESCRIPTIONS
 
 @main_bp.route('/san-pham')
 @main_bp.route('/loai-san-pham/<category_slug>')
@@ -173,10 +174,12 @@ def product_detail(slug):
         pass
 
     # ========== RENDER META DESCRIPTION ĐỘNG ==========
-    rendered_meta_description = None
+    rendered_meta_description = PRODUCT_META_DESCRIPTIONS.get(product.slug)
     meta_template = get_setting('product_meta_description', '')
 
-    if meta_template and ('{{' in meta_template or '{%' in meta_template):
+    if rendered_meta_description:
+        pass  # sản phẩm đã có phần giới thiệu riêng
+    elif meta_template and ('{{' in meta_template or '{%' in meta_template):
         try:
             template = Template(meta_template)
             rendered_meta_description = template.render(
