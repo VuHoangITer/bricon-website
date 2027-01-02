@@ -18,8 +18,8 @@ PAGINATED_ENDPOINTS = {'main.products', 'main.blog', 'main.projects'}
 # Sản phẩm không có ở đây dùng câu mẫu chung product_meta_description.
 PRODUCT_META_DESCRIPTIONS = {
     'keo-cha-ron-epoxy-bricon-2-thanh-phan':
-        'Keo chà ron Epoxy 2 thành phần cho nhà tắm, bếp, hồ bơi. Chống thấm, chống ố vàng, '
-        'kháng hóa chất. Khe ron 1-10 mm, ống đôi 380 ml, có 5 màu.',
+        'Keo chà ron Epoxy 2 thành phần cho nhà tắm, bếp, hồ bơi. Chống thấm, kháng hóa chất. '
+        'Có 30 màu cơ bản, nhận pha màu theo ý thích. Khe ron 1-10 mm.',
     'keo-cha-ron-bricon-ngoai-that-extra':
         'Keo chà ron bột túi 1 kg cho chỗ hay ướt và ngoài trời: sân thượng, WC, hồ bơi. '
         'Chống nấm mốc, chịu mài mòn, khe ron 1-6 mm. Đạt TCVN 7899-3:2008.',
